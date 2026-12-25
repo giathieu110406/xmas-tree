@@ -603,13 +603,27 @@
         background: rgba(212, 175, 55, 0.2);
         color: #fff;
       }
-      #webcam-wrapper.cam-retry #cam-retry-btn {
+      #webcam-wrapper.cam-retry #cam-retry-btn,
+      #webcam-wrapper.cam-loading #cam-retry-btn {
         display: flex;
+        flex-direction: column;
         align-items: center;
         justify-content: center;
+        gap: 4px;
       }
-      #webcam-wrapper.cam-retry #webcam-preview {
+      #webcam-wrapper.cam-retry #webcam-preview,
+      #webcam-wrapper.cam-loading #webcam-preview {
         display: none;
+      }
+      #cam-retry-btn:disabled {
+        cursor: wait;
+        opacity: 0.9;
+      }
+      #cam-retry-btn .cam-err {
+        font-size: 10px;
+        font-weight: 400;
+        color: rgba(255, 215, 165, 0.85);
+        line-height: 1.25;
       }
 
       #webcam {
@@ -1424,6 +1438,17 @@
         background: rgba(158, 31, 45, 0.08);
         border: 1px solid rgba(158, 31, 45, 0.22);
       }
+      .contribute-card .ct-file-btn {
+        border: 1.5px dashed rgba(22, 58, 45, 0.45);
+        background: rgba(22, 58, 45, 0.06);
+        color: #163a2d;
+        font-family: inherit;
+        transition: background 0.15s ease, border-color 0.15s ease;
+      }
+      .contribute-card .ct-file-btn:hover {
+        background: rgba(22, 58, 45, 0.12);
+        border-color: rgba(22, 58, 45, 0.65);
+      }
       .contribute-grid {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2134,7 +2159,9 @@
         photos: [],
       };
       const SETTINGS = { ...DEFAULT_SETTINGS };
-      let settingsEditable = false; // true khi chạy bằng server.js (start.bat)
+      let settingsEditable = false; // true khi chạy bằng server.js (start.bat) hoặc Vercel Blob API
+      let uploadMode = "local"; // "local" | "blob"
+      let blobClientPromise = null;
       let availableSongs = [];
       let availablePhotos = [];
       let profileSummaries = [];
@@ -2208,8 +2235,21 @@
       }
 
       const isHexColor = (v) => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v);
-      const assetUrl = (p) => "./" + String(p).replace(/^\.?\//, "").split("/").map(encodeURIComponent).join("/");
-      const fileName = (p) => String(p).split("/").pop();
+      const isHttpUrl = (p) => /^https?:\/\//i.test(String(p || ""));
+      const assetUrl = (p) =>
+        isHttpUrl(p)
+          ? String(p)
+          : "./" + String(p).replace(/^\.?\//, "").split("/").map(encodeURIComponent).join("/");
+      const fileName = (p) => {
+        try {
+          const raw = String(p).split("?")[0].split("/").pop() || "";
+          return decodeURIComponent(raw);
+        } catch {
+          return String(p).split("/").pop() || "";
+        }
+      };
+      const songOptionValue = (s) => (isHttpUrl(s) ? String(s) : `assets/music/${s}`);
+      const songDisplayName = (s) => (isHttpUrl(s) ? fileName(s) : String(s));
 
       function normalizePassword(raw) {
         return String(raw || "").trim().toLowerCase();
@@ -2297,12 +2337,14 @@
           if (res.ok) {
             const data = await res.json();
             settingsEditable = !!data.editable;
+            uploadMode = data.uploadMode || "local";
             if (Array.isArray(data.songs)) availableSongs = data.songs;
             if (Array.isArray(data.allPhotos)) availablePhotos = data.allPhotos;
             return;
           }
         } catch {}
         settingsEditable = false;
+        uploadMode = "local";
       }
 
       // ===== 3-Layer Christmas Snowfall Canvas for Login Gate =====
@@ -2681,11 +2723,22 @@
             if (createPhotoFiles.length > 0) {
               createSubmit.textContent = `Đang tải ${createPhotoFiles.length} ảnh…`;
               for (const file of createPhotoFiles) {
-                const up = await api(
-                  "POST",
-                  `./api/profiles/${encodeURIComponent(created.hash)}/contribute-photo?name=${encodeURIComponent(file.name)}`,
-                  file
-                );
+                let up;
+                if (uploadMode === "blob") {
+                  const blobUrl = await uploadFileToStorage(file, "photo", created.hash);
+                  up = await api(
+                    "POST",
+                    `./api/profiles/${encodeURIComponent(created.hash)}/contribute-photo`,
+                    { url: blobUrl },
+                    true
+                  );
+                } else {
+                  up = await api(
+                    "POST",
+                    `./api/profiles/${encodeURIComponent(created.hash)}/contribute-photo?name=${encodeURIComponent(file.name)}`,
+                    file
+                  );
+                }
                 if (Array.isArray(up.photos)) created.photos = up.photos;
               }
             }
@@ -2773,6 +2826,27 @@
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || `Lỗi ${res.status}`);
         return data;
+      }
+
+      async function uploadFileToStorage(file, kind, hash = "") {
+        const folder = kind === "music" ? "music" : "photos";
+        const rawName = String(file?.name || (kind === "music" ? "audio.mp3" : "photo.jpg")).normalize("NFC");
+        const dotIdx = rawName.lastIndexOf(".");
+        const ext = dotIdx >= 0 ? rawName.slice(dotIdx).toLowerCase() : (kind === "music" ? ".mp3" : ".jpg");
+        const stemRaw = dotIdx >= 0 ? rawName.slice(0, dotIdx) : rawName;
+        const stem = stemRaw.replace(/[^\p{L}\p{N}._ -]+/gu, "_").replace(/^[.\s]+/, "").trim().slice(0, 80) || "file";
+        const safeName = `${stem}${ext}`;
+        if (!blobClientPromise) {
+          blobClientPromise = import("https://esm.sh/@vercel/blob@3/client");
+        }
+        const { upload } = await blobClientPromise;
+        const blob = await upload(`xmas/${folder}/${safeName}`, file, {
+          access: "public",
+          handleUploadUrl: "./api/blob-upload",
+          headers: adminSessionToken ? { "X-Admin-Token": adminSessionToken } : undefined,
+          clientPayload: JSON.stringify({ kind, hash }),
+        });
+        return blob.url;
       }
 
       function setupContributeModal() {
@@ -2881,11 +2955,22 @@
             for (let i = 0; i < pendingFiles.length; i++) {
               const f = pendingFiles[i];
               showToast(`Đang tải ảnh ${i + 1}/${pendingFiles.length}…`);
-              const res = await api(
-                "POST",
-                `./api/profiles/${encodeURIComponent(currentProfileHash)}/contribute-photo?name=${encodeURIComponent(f.name)}`,
-                f
-              );
+              let res;
+              if (uploadMode === "blob") {
+                const blobUrl = await uploadFileToStorage(f, "photo", currentProfileHash);
+                res = await api(
+                  "POST",
+                  `./api/profiles/${encodeURIComponent(currentProfileHash)}/contribute-photo`,
+                  { url: blobUrl },
+                  true
+                );
+              } else {
+                res = await api(
+                  "POST",
+                  `./api/profiles/${encodeURIComponent(currentProfileHash)}/contribute-photo?name=${encodeURIComponent(f.name)}`,
+                  f
+                );
+              }
               if (Array.isArray(res.photos)) latestPhotos = res.photos;
             }
             if (latestPhotos) {
@@ -3081,7 +3166,7 @@
           sel.innerHTML = "";
           const none = new Option("— Không có nhạc —", "");
           sel.add(none);
-          for (const name of availableSongs) sel.add(new Option(name, `assets/music/${name}`));
+          for (const name of availableSongs) sel.add(new Option(songDisplayName(name), songOptionValue(name)));
           for (const [i, f] of draft.newSongs.entries())
             sel.add(new Option(`${f.name} (mới)`, `new:${i}`));
           sel.value = draft.music;
@@ -3119,7 +3204,7 @@
               photos: [],
               removed: [],
               newSongs: [],
-              music: availableSongs[0] ? `assets/music/${availableSongs[0]}` : "",
+              music: availableSongs[0] ? songOptionValue(availableSongs[0]) : "",
             };
             fillFormFromDraft();
           }
@@ -3163,15 +3248,26 @@
             const order = [];
             for (const item of draft.photos) {
               if (item.file) {
-                const r = await api("POST", `./api/photos?name=${encodeURIComponent(item.file.name)}`, item.file);
-                order.push(r.path);
+                if (uploadMode === "blob") {
+                  const blobUrl = await uploadFileToStorage(item.file, "photo");
+                  order.push(blobUrl);
+                } else {
+                  const r = await api("POST", `./api/photos?name=${encodeURIComponent(item.file.name)}`, item.file);
+                  order.push(r.path);
+                }
               } else order.push(item.path);
             }
 
             let music = draft.music;
             for (const [i, f] of draft.newSongs.entries()) {
-              const r = await api("POST", `./api/music?name=${encodeURIComponent(f.name)}`, f);
-              if (music === `new:${i}`) music = r.path;
+              let uploadedPath;
+              if (uploadMode === "blob") {
+                uploadedPath = await uploadFileToStorage(f, "music");
+              } else {
+                const r = await api("POST", `./api/music?name=${encodeURIComponent(f.name)}`, f);
+                uploadedPath = r.path;
+              }
+              if (music === `new:${i}`) music = uploadedPath;
             }
 
             const saved = await api("POST", "./api/profiles", {
@@ -3185,9 +3281,10 @@
               photos: order,
             }, true);
 
-            // Chỉ xoá ảnh khỏi đĩa nếu không còn hồ sơ nào khác dùng
+            // Chỉ xoá ảnh khỏi đĩa/Blob nếu không còn hồ sơ nào khác dùng
             for (const p of draft.removed) {
-              await api("DELETE", `./api/photos?name=${encodeURIComponent(fileName(p))}`).catch(() => {});
+              const delKey = isHttpUrl(p) ? p : fileName(p);
+              await api("DELETE", `./api/photos?name=${encodeURIComponent(delKey)}`).catch(() => {});
             }
 
             if (Array.isArray(saved.profiles)) profileSummaries = saved.profiles;
@@ -3252,7 +3349,7 @@
             photos: [],
             removed: [],
             newSongs: [],
-            music: availableSongs[0] ? `assets/music/${availableSongs[0]}` : "",
+            music: availableSongs[0] ? songOptionValue(availableSongs[0]) : "",
           };
           fillFormFromDraft();
           showToast("Nhập mật khẩu và thông tin rồi bấm Lưu để tạo hồ sơ mới.");
@@ -3581,7 +3678,9 @@
         });
         renderer.setSize(window.innerWidth, window.innerHeight);
         renderer.setPixelRatio(
-          isMobile ? 1 : Math.min(window.devicePixelRatio, 2)
+          isMobile
+            ? Math.min(window.devicePixelRatio, 1.5)
+            : Math.min(window.devicePixelRatio, 2)
         );
         renderer.setClearColor(0x000000, 0);
         renderer.toneMapping = THREE.ReinhardToneMapping;
@@ -3632,7 +3731,7 @@
           0.4,
           0.85
         );
-        bloomPass.threshold = 0.3;
+        bloomPass.threshold = 1.1;
         bloomPass.strength = 0.4;
         bloomPass.radius = 0.5;
 
@@ -4214,10 +4313,12 @@
 
         update(dt, mode, focusTargetMesh) {
           let target = new THREE.Vector3();
+          let focusDist = 12;
           if (mode === "SCATTER") target.copy(this.posScatter);
           else if (mode === "FOCUS") {
             if (this.mesh === focusTargetMesh) {
               const desiredWorldPos = new THREE.Vector3(0, 1, 38);
+              focusDist = camera.position.distanceTo(desiredWorldPos);
               const invMatrix = new THREE.Matrix4()
                 .copy(mainGroup.matrixWorld)
                 .invert();
@@ -4252,8 +4353,14 @@
           if (mode === "SCATTER" && this.type === "PHOTO")
             s = this.baseScale * 2.5;
           else if (mode === "FOCUS") {
-            if (this.mesh === focusTargetMesh) s = 4.5;
-            else s = this.baseScale * 0.8;
+            if (this.mesh === focusTargetMesh) {
+              const vFov = THREE.MathUtils.degToRad(camera.fov);
+              const viewH = 2 * focusDist * Math.tan(vFov / 2);
+              const viewW = viewH * camera.aspect;
+              const frameW = this.mesh.userData.frameW || 1.9;
+              const frameH = this.mesh.userData.frameH || 2.4;
+              s = Math.min(4.5, (viewH * 0.8) / frameH, (viewW * 0.82) / frameW);
+            } else s = this.baseScale * 0.8;
           }
           this.mesh.scale.lerp(new THREE.Vector3(s, s, s), 4 * dt);
         }
@@ -4476,36 +4583,65 @@
       }
 
       // ==========================================
+      function getTextureDimensions(texture) {
+        const img = texture?.image;
+        const width = img?.naturalWidth || img?.videoWidth || img?.width || 0;
+        const height = img?.naturalHeight || img?.videoHeight || img?.height || 0;
+        return { width, height };
+      }
+
       function addPhotoToScene(texture, order = null) {
-        // Polaroid size
-        const w = 1.9;
-        const h = 2.4;
+        // Polaroid frame auto-sized to preserve original image aspect ratio
         const border = 0.12;
         const bottomExtra = 0.45;
+        const defaultW = 1.66;
+        const defaultH = 1.71;
+        const targetArea = defaultW * defaultH;
+        const maxSide = 2.4;
+
+        const { width: imgW, height: imgH } = getTextureDimensions(texture);
+        let photoW = defaultW;
+        let photoH = defaultH;
+        if (imgW > 0 && imgH > 0) {
+          const aspect = imgW / imgH;
+          photoW = Math.sqrt(targetArea * aspect);
+          photoH = photoW / aspect;
+          const longest = Math.max(photoW, photoH);
+          if (longest > maxSide) {
+            const k = maxSide / longest;
+            photoW *= k;
+            photoH *= k;
+          }
+        }
+
+        const w = photoW + border * 2;
+        const h = photoH + border * 2 + bottomExtra;
 
         // White polaroid slab (with extra bottom)
         const polaroidGeo = new THREE.BoxGeometry(w, h, 0.06);
         const polaroidMat = new THREE.MeshStandardMaterial({
-          color: 0xffffff,
-          roughness: 0.9,
+          color: 0xebe5da,
+          roughness: 1.0,
           metalness: 0.0,
+          envMapIntensity: 0.2,
         });
         const polaroid = new THREE.Mesh(polaroidGeo, polaroidMat);
 
-        const photoW = w - border * 2;
-        const photoH = h - border * 2 - bottomExtra;
         const photoGeo = new THREE.PlaneGeometry(photoW, photoH);
         const photoMat = new THREE.MeshBasicMaterial({
           map: texture,
           transparent: true,
+          toneMapped: false,
         });
 
         const photo = new THREE.Mesh(photoGeo, photoMat);
         photo.position.z = 0.04;
-        photo.position.y = bottomExtra * 0.25; // push up
+        photo.position.y = bottomExtra * 0.5; // keep top/left/right borders equal
 
         // Slight shadow / depth
         const group = new THREE.Group();
+        group.userData.frameW = w;
+        group.userData.frameH = h;
         group.add(polaroid);
         group.add(photo);
 
@@ -4526,17 +4662,29 @@
         particleSystem.push(particle);
       }
 
+      function configurePhotoTexture(t, isAnimated = false) {
+        t.colorSpace = THREE.SRGBColorSpace;
+        t.magFilter = THREE.LinearFilter;
+        if (isAnimated) {
+          t.generateMipmaps = false;
+          t.minFilter = THREE.LinearFilter;
+        } else {
+          t.generateMipmaps = true;
+          t.minFilter = THREE.LinearMipmapLinearFilter;
+        }
+        if (renderer?.capabilities) {
+          t.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
+        }
+        t.needsUpdate = true;
+        return t;
+      }
+
       function loadTextureFromBlobURL(url) {
         return new Promise((resolve, reject) => {
           const loader = new THREE.TextureLoader();
           loader.load(
             url,
-            (t) => {
-              t.colorSpace = THREE.SRGBColorSpace;
-              t.minFilter = THREE.LinearFilter;
-              t.magFilter = THREE.LinearFilter;
-              resolve(t);
-            },
+            (t) => resolve(configurePhotoTexture(t, false)),
             undefined,
             reject
           );
@@ -4556,9 +4704,7 @@
         canvas.height = height;
 
         const texture = new THREE.CanvasTexture(canvas);
-        texture.colorSpace = THREE.SRGBColorSpace;
-        texture.minFilter = THREE.LinearFilter;
-        texture.magFilter = THREE.LinearFilter;
+        configurePhotoTexture(texture, true);
 
         let frameIndex = 0;
         let lastTime = 0;
@@ -4642,9 +4788,7 @@
               );
           } else {
             loader.load(url, (t) => {
-              t.colorSpace = THREE.SRGBColorSpace;
-              t.minFilter = THREE.LinearFilter;
-              t.magFilter = THREE.LinearFilter;
+              configurePhotoTexture(t, false);
               addPhotoToScene(t, index);
             });
           }
@@ -4946,6 +5090,63 @@
       // ==========================================
       let mediaPipeLoading = false;
       let predictLoopStarted = false;
+      let activeWebcamStream = null;
+
+      function stopWebcamStream() {
+        if (activeWebcamStream) {
+          activeWebcamStream.getTracks().forEach((t) => t.stop());
+          activeWebcamStream = null;
+        }
+        if (video && video.srcObject) {
+          const obj = video.srcObject;
+          if (typeof obj.getTracks === "function") {
+            obj.getTracks().forEach((t) => t.stop());
+          }
+          video.srcObject = null;
+        }
+      }
+
+      function describeCameraError(err, stage) {
+        if (stage === "mediapipe") {
+          return {
+            short: "Lỗi tải AI nhận diện",
+            detail:
+              err?.message ||
+              "Không tải được mô hình MediaPipe (kiểm tra kết nối mạng).",
+          };
+        }
+        if (!window.isSecureContext) {
+          return {
+            short: "Cần localhost / HTTPS",
+            detail:
+              "Trình duyệt chỉ cho phép bật camera trên localhost hoặc HTTPS.",
+          };
+        }
+        const name = err?.name || "";
+        if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+          return {
+            short: "Chưa cấp quyền camera",
+            detail:
+              "Bấm biểu tượng (i) cạnh thanh địa chỉ để cho phép Camera rồi thử lại.",
+          };
+        }
+        if (name === "NotFoundError" || name === "DevicesNotFoundError") {
+          return {
+            short: "Không thấy camera",
+            detail: "Không tìm thấy thiết bị webcam trên máy.",
+          };
+        }
+        if (name === "NotReadableError" || name === "TrackStartError") {
+          return {
+            short: "Camera đang bận",
+            detail: "Camera đang bị ứng dụng hoặc tab khác sử dụng.",
+          };
+        }
+        return {
+          short: "Lỗi mở camera",
+          detail: err?.message || "Không mở được camera. Bấm để thử lại.",
+        };
+      }
 
       async function initMediaPipe() {
         if (mediaPipeLoading) return;
@@ -4967,9 +5168,17 @@
           webcamCanvas.width = 160;
           webcamCanvas.height = 120;
 
+          stopWebcamStream();
+
           if (wrapper) {
             wrapper.style.display = "flex";
             wrapper.classList.remove("cam-retry");
+            wrapper.classList.add("cam-loading");
+          }
+          if (retryBtn) {
+            retryBtn.disabled = true;
+            retryBtn.innerHTML = "<span>⏳ Đang bật camera...</span>";
+            retryBtn.title = "Đang khởi tạo camera và nhận diện bàn tay...";
           }
 
           // Mở camera song song với tải MediaPipe (giữ nguyên user gesture & có fallback)
@@ -4986,7 +5195,13 @@
                 },
                 audio: false,
               });
-            } catch {
+            } catch (firstErr) {
+              if (
+                firstErr?.name === "NotAllowedError" ||
+                firstErr?.name === "PermissionDeniedError"
+              ) {
+                throw firstErr;
+              }
               return await navigator.mediaDevices.getUserMedia({
                 video: true,
                 audio: false,
@@ -5017,13 +5232,34 @@
             }
           })();
 
-          const [stream, lm] = await Promise.all([streamPromise, landmarkerPromise]);
-          handLandmarker = lm;
+          const [streamRes, lmRes] = await Promise.allSettled([
+            streamPromise,
+            landmarkerPromise,
+          ]);
+          if (streamRes.status === "fulfilled") {
+            activeWebcamStream = streamRes.value;
+          }
+          if (streamRes.status === "rejected") {
+            throw { stage: "camera", err: streamRes.reason };
+          }
+          if (lmRes.status === "rejected") {
+            stopWebcamStream();
+            throw { stage: "mediapipe", err: lmRes.reason };
+          }
+          handLandmarker = lmRes.value;
 
           video.muted = true;
           video.playsInline = true;
-          video.srcObject = stream;
+          video.srcObject = activeWebcamStream;
           await video.play().catch(() => {});
+
+          if (wrapper) {
+            wrapper.classList.remove("cam-loading", "cam-retry");
+          }
+          if (retryBtn) {
+            retryBtn.disabled = false;
+            retryBtn.innerHTML = "<span>📷 Bật camera</span>";
+          }
 
           const startPredict = () => {
             if (predictLoopStarted) return;
@@ -5032,17 +5268,25 @@
           };
           if (video.readyState >= 2) startPredict();
           else video.addEventListener("loadeddata", startPredict, { once: true });
-        } catch (err) {
-          console.warn("MediaPipe Init Failed:", err);
+        } catch (wrapped) {
+          stopWebcamStream();
+          const stage = wrapped?.stage || "camera";
+          const err = wrapped?.err || wrapped;
+          const info = describeCameraError(err, stage);
+          console.warn("MediaPipe Init Failed:", stage, err);
           if (wrapper) {
             wrapper.style.display = "flex";
+            wrapper.classList.remove("cam-loading");
             wrapper.classList.add("cam-retry");
           }
           if (retryBtn) {
-            retryBtn.title = err?.message || "Không mở được camera. Bấm để thử lại.";
+            retryBtn.disabled = false;
+            retryBtn.innerHTML = `<span>📷 Bật camera</span><span class="cam-err">${info.short}</span>`;
+            retryBtn.title = info.detail;
           }
         } finally {
           mediaPipeLoading = false;
+          if (retryBtn && retryBtn.disabled) retryBtn.disabled = false;
         }
       }
 
