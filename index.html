@@ -2,13 +2,13 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Christmas</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Mountains+of+Christmas:wght@400;700&family=Noto+Serif+SC:wght@300;900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Cinzel:wght@400;700&family=Great+Vibes&family=Mountains+of+Christmas:wght@400;700&family=Noto+Serif+SC:wght@300;900&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap"
       rel="stylesheet"
     />
 
@@ -65,6 +65,8 @@
         z-index: 50;
         pointer-events: none;
         width: 100%;
+        padding: 0 24px;
+        box-sizing: border-box;
         display: flex;
         justify-content: center;
       }
@@ -72,18 +74,33 @@
       #text-content-wrapper {
         display: flex;
         flex-direction: column;
-        align-items: flex-end;
+        align-items: center;
+        max-width: min(88vw, 1080px);
+        width: 100%;
       }
 
       #wish-text {
         font-family: "Noto Serif SC", serif;
         font-weight: 900;
-        font-size: 48px;
+        font-size: clamp(24px, 3.5vw, 44px);
         color: #fff;
-        letter-spacing: 8px;
+        letter-spacing: clamp(2px, 0.35vw, 5px);
+        line-height: 1.45;
         opacity: 1;
-        white-space: nowrap;
+        white-space: normal;
+        text-align: center;
+        max-width: 100%;
         margin-bottom: 10px;
+      }
+
+      .wish-word {
+        display: inline-block;
+        white-space: nowrap;
+      }
+
+      .wish-space {
+        display: inline;
+        white-space: normal;
       }
 
       .char-hidden {
@@ -128,7 +145,300 @@
         letter-spacing: 2px;
         opacity: 0;
         transition: opacity 2s ease-in;
-        margin-right: 8px;
+        margin-right: 4px;
+        align-self: flex-end;
+      }
+
+      #gesture-guide {
+        position: absolute;
+        bottom: 14px;
+        left: 16px;
+        max-width: calc(100vw - 196px);
+        pointer-events: auto;
+        z-index: 20;
+        padding: 9px 14px 10px 14px;
+        box-sizing: border-box;
+        border-radius: 8px;
+        background: linear-gradient(160deg, rgba(252, 247, 234, 0.96) 0%, rgba(244, 232, 207, 0.96) 100%);
+        border: 1.5px solid #163a2d;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        color: #1f2b22;
+        font-family: "Be Vietnam Pro", system-ui, sans-serif;
+        transition: opacity 0.3s ease, padding 0.25s ease;
+      }
+
+      #gesture-guide::before {
+        content: "";
+        position: absolute;
+        inset: 3px;
+        border-radius: 5px;
+        border: 1px solid rgba(176, 130, 48, 0.62);
+        pointer-events: none;
+      }
+
+      #gesture-guide.is-done {
+        opacity: 0.8;
+      }
+
+      #gesture-guide.is-done:hover {
+        opacity: 1;
+      }
+
+      #gesture-guide.collapsed {
+        padding: 6px 10px;
+      }
+
+      #gesture-guide.collapsed .gesture-list {
+        display: none;
+      }
+
+      .gesture-header {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 7px;
+      }
+
+      #gesture-guide.collapsed .gesture-header {
+        margin-bottom: 0;
+      }
+
+      .gesture-title-group {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        min-width: 0;
+        flex-wrap: wrap;
+      }
+
+      .gesture-holly {
+        width: 22px;
+        height: 15px;
+        flex-shrink: 0;
+      }
+
+      .gesture-script {
+        font-family: "Great Vibes", cursive;
+        font-size: 20px;
+        line-height: 1;
+        color: #163a2d;
+        white-space: nowrap;
+      }
+
+      .gesture-dot {
+        width: 3px;
+        height: 3px;
+        border-radius: 50%;
+        background: #b08230;
+        flex-shrink: 0;
+      }
+
+      .gesture-stage {
+        font-family: "Playfair Display", serif;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #9e1f2d;
+        white-space: nowrap;
+      }
+
+      #gesture-guide.is-done .gesture-stage {
+        color: #163a2d;
+      }
+
+      .gesture-tip {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: rgba(176, 130, 48, 0.12);
+        border: 1px solid rgba(176, 130, 48, 0.3);
+        color: #5c4a32;
+        font-family: "Be Vietnam Pro", sans-serif;
+        font-size: 10.5px;
+        font-weight: 500;
+        line-height: 1.25;
+        white-space: nowrap;
+      }
+
+      #gesture-guide.collapsed .gesture-tip,
+      #gesture-guide.is-done .gesture-tip {
+        display: none;
+      }
+
+      .gesture-toggle-btn {
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 22px;
+        padding: 0 8px;
+        border-radius: 5px;
+        border: 1px solid rgba(22, 58, 45, 0.32);
+        background: rgba(22, 58, 45, 0.06);
+        color: #163a2d;
+        font-family: "Be Vietnam Pro", sans-serif;
+        font-size: 10px;
+        font-weight: 600;
+        line-height: 1;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background 0.2s ease, border-color 0.2s ease;
+      }
+
+      .gesture-toggle-btn:hover {
+        background: rgba(22, 58, 45, 0.14);
+        border-color: rgba(22, 58, 45, 0.55);
+      }
+
+      .gesture-list {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+      }
+
+      .gesture-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        line-height: 1.2;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 999px;
+        padding: 3px 6px 3px 3px;
+        margin: 0;
+        text-align: left;
+        font-family: inherit;
+        cursor: pointer;
+        transition: transform 0.16s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.2s ease;
+      }
+
+      .gesture-item:hover {
+        background: rgba(22, 58, 45, 0.08);
+        border-color: rgba(176, 130, 48, 0.42);
+        transform: translateY(-1px);
+      }
+
+      .gesture-item:active {
+        transform: translateY(0);
+      }
+
+      .gesture-item.next-step:hover {
+        background: #b02434;
+        border-color: #f6dca0;
+      }
+
+      .gesture-reset-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 6px 10px;
+        border-radius: 6px;
+        border: 1px solid rgba(22, 58, 45, 0.35);
+        background: rgba(22, 58, 45, 0.08);
+        color: #163a2d;
+        font-family: "Be Vietnam Pro", system-ui, sans-serif;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.18s ease, border-color 0.18s ease;
+      }
+
+      .gesture-reset-btn:hover {
+        background: rgba(22, 58, 45, 0.16);
+        border-color: #163a2d;
+      }
+
+      .g-medal {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        border: 1.2px solid #b08230;
+        background: #fffaf0;
+        color: #163a2d;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+      }
+
+      .g-medal svg {
+        width: 17px;
+        height: 17px;
+        display: block;
+      }
+
+      .g-text {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+      }
+
+      .g-name {
+        font-size: 11px;
+        font-weight: 700;
+        color: #163a2d;
+        white-space: nowrap;
+      }
+
+      .g-desc {
+        font-size: 10px;
+        color: #544736;
+        white-space: nowrap;
+      }
+
+      .gesture-item.active .g-medal {
+        background: #163a2d;
+        color: #fffaf0;
+        border-color: #b08230;
+        box-shadow: 0 0 0 2px rgba(176, 130, 48, 0.28);
+      }
+
+      .gesture-item.next-step {
+        padding: 5px 11px 5px 8px;
+        border-radius: 6px;
+        background: #9e1f2d;
+        border: 1px solid #d9b066;
+        box-shadow: 0 4px 12px rgba(158, 31, 45, 0.34);
+      }
+
+      .gesture-item.next-step .g-medal {
+        width: 26px;
+        height: 26px;
+        background: rgba(255, 248, 236, 0.12);
+        border-color: rgba(252, 232, 184, 0.72);
+        color: #fce8b8;
+      }
+
+      .gesture-item.next-step .g-medal svg {
+        width: 15px;
+        height: 15px;
+      }
+
+      .gesture-item.next-step .g-name {
+        color: #fff8ec;
+      }
+
+      .gesture-item.next-step .g-desc {
+        color: #f6e1b2;
+      }
+
+      .gesture-done-msg {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-family: "Playfair Display", serif;
+        font-style: italic;
+        font-size: 12px;
+        color: #163a2d;
       }
 
       @media (max-width: 768px) {
@@ -137,8 +447,8 @@
         }
 
         #wish-text {
-          font-size: 32px;
-          letter-spacing: 4px;
+          font-size: clamp(20px, 6vw, 32px);
+          letter-spacing: clamp(1px, 0.6vw, 4px);
           white-space: normal;
           text-align: center;
         }
@@ -151,6 +461,32 @@
 
         #text-content-wrapper {
           align-items: center;
+        }
+
+        #gesture-guide {
+          bottom: 10px;
+          left: 10px;
+          right: 10px;
+          max-width: none;
+          padding: 7px 10px;
+        }
+
+        .gesture-list {
+          gap: 6px 10px;
+        }
+
+        .g-medal {
+          width: 26px;
+          height: 26px;
+        }
+
+        .g-medal svg {
+          width: 14px;
+          height: 14px;
+        }
+
+        .gesture-script {
+          font-size: 18px;
         }
       }
 
@@ -228,6 +564,7 @@
       }
 
       #webcam-wrapper {
+        position: relative;
         width: 140px;
         height: 105px;
         border: 1px solid rgba(212, 175, 55, 0.3);
@@ -245,6 +582,34 @@
         width: 100%;
         height: 100%;
         transform: scaleX(-1);
+      }
+
+      #cam-retry-btn {
+        display: none;
+        position: absolute;
+        inset: 0;
+        border: none;
+        background: rgba(8, 20, 28, 0.82);
+        color: #f3d68a;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        padding: 8px;
+        text-align: center;
+        line-height: 1.4;
+      }
+      #cam-retry-btn:hover {
+        background: rgba(212, 175, 55, 0.2);
+        color: #fff;
+      }
+      #webcam-wrapper.cam-retry #cam-retry-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      #webcam-wrapper.cam-retry #webcam-preview {
+        display: none;
       }
 
       #webcam {
@@ -301,7 +666,7 @@
       }
 
       #loader {
-        position: absolute;
+        position: fixed;
         top: 0;
         left: 0;
         width: 100%;
@@ -314,6 +679,10 @@
         justify-content: center;
         transition: opacity 0.8s ease-out;
         pointer-events: none;
+      }
+      #loader.boot-hidden {
+        display: none;
+        opacity: 0;
       }
 
       .loader-text {
@@ -429,6 +798,22 @@
         width: 44px; height: 32px; padding: 0; border: none; background: none; cursor: pointer;
       }
       .settings-note { font-size: 12px; color: rgba(243, 234, 210, 0.65); }
+      #set-profile-pw-badge {
+        margin-top: 6px;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 12.5px;
+        color: rgba(240, 232, 214, 0.78);
+      }
+      #set-profile-pw-badge code {
+        padding: 2px 8px;
+        border-radius: 6px;
+        background: rgba(212, 175, 55, 0.16);
+        border: 1px solid rgba(212, 175, 55, 0.36);
+        color: #f4d88a;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-weight: 700;
+        letter-spacing: 1px;
+      }
       .s-btn {
         background: rgba(212, 175, 55, 0.12);
         border: 1px solid rgba(212, 175, 55, 0.5);
@@ -486,6 +871,885 @@
         font-size: 12px; color: #9be7b5; min-height: 16px; margin-top: 8px;
       }
       #settings-toast.error { color: #ff8c9c; }
+      .settings-card {
+        max-height: 82vh;
+        max-height: 82dvh;
+      }
+      .profile-divider {
+        border: none;
+        border-top: 1px solid rgba(212, 175, 55, 0.22);
+        margin: 14px 0 16px;
+      }
+      .photo-picker {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+        gap: 6px;
+        margin-top: 8px;
+        padding: 8px;
+        border-radius: 8px;
+        background: rgba(0, 0, 0, 0.28);
+        border: 1px dashed rgba(212, 175, 55, 0.35);
+      }
+      .photo-picker[hidden] { display: none; }
+      .photo-picker button {
+        padding: 0;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 6px;
+        overflow: hidden;
+        aspect-ratio: 1;
+        background: #1a1a1a;
+        cursor: pointer;
+        transition: transform 0.15s ease, border-color 0.15s ease;
+      }
+      .photo-picker button:hover {
+        transform: scale(1.06);
+        border-color: #d4af37;
+      }
+      .photo-picker img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      /* ===== Christmas Password Login Gate ===== */
+      #login-gate {
+        position: fixed;
+        inset: 0;
+        z-index: 80;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        background:
+          radial-gradient(circle at 18% 22%, rgba(212, 175, 55, 0.16), transparent 42%),
+          radial-gradient(circle at 82% 28%, rgba(217, 30, 62, 0.18), transparent 44%),
+          radial-gradient(circle at 50% 92%, rgba(32, 194, 104, 0.16), transparent 48%),
+          linear-gradient(160deg, #040d16 0%, #0b2231 52%, #1b0b15 100%);
+        transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.75s;
+        overflow: hidden;
+      }
+      #login-gate::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(circle at 50% 50%, transparent 45%, rgba(0, 0, 0, 0.52) 100%);
+        z-index: 1;
+      }
+      #login-gate.unlocking {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      #login-gate.hidden {
+        display: none;
+      }
+      #login-snow-canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 1;
+      }
+      #login-garland {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 76px;
+        pointer-events: none;
+        z-index: 2;
+      }
+      .garland-bulb {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: bulbTwinkle 2.8s ease-in-out infinite;
+      }
+      .garland-bulb.b2 { animation-delay: 0.4s; }
+      .garland-bulb.b3 { animation-delay: 0.9s; }
+      .garland-bulb.b4 { animation-delay: 1.5s; }
+      .garland-bulb.b5 { animation-delay: 2.1s; }
+      @keyframes bulbTwinkle {
+        0%, 100% { opacity: 0.72; filter: drop-shadow(0 0 4px currentColor); }
+        50% { opacity: 1; filter: drop-shadow(0 0 11px currentColor); }
+      }
+      .login-card {
+        position: relative;
+        z-index: 3;
+        width: min(390px, 100%);
+        max-height: 82vh;
+        max-height: 82dvh;
+        overflow-y: auto;
+        border-radius: 22px;
+        padding: 24px 24px 20px;
+        background: rgba(8, 22, 30, 0.72);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border: 1px solid rgba(255, 223, 150, 0.3);
+        box-shadow:
+          0 24px 70px rgba(0, 0, 0, 0.6),
+          0 0 40px rgba(212, 175, 55, 0.08),
+          inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        text-align: center;
+        transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+        --mx: 50%;
+        --my: 50%;
+      }
+      .login-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        background: radial-gradient(
+          320px circle at var(--mx) var(--my),
+          rgba(255, 226, 150, 0.12),
+          transparent 65%
+        );
+      }
+      #login-gate.unlocking .login-card {
+        transform: scale(1.05);
+        opacity: 0;
+      }
+      .login-card.shake {
+        animation: loginShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+      }
+      @keyframes loginShake {
+        10%, 90% { transform: translateX(-4px); }
+        20%, 80% { transform: translateX(6px); }
+        30%, 50%, 70% { transform: translateX(-8px); }
+        40%, 60% { transform: translateX(8px); }
+      }
+      .login-crest {
+        width: 52px;
+        height: 52px;
+        margin: 0 auto 8px;
+        display: block;
+        filter: drop-shadow(0 0 16px rgba(255, 217, 125, 0.45));
+      }
+      #login-title {
+        margin: 0;
+        font-family: "Mountains of Christmas", "Cinzel", serif;
+        font-size: clamp(32px, 6.5vw, 40px);
+        font-weight: 700;
+        line-height: 1.05;
+        letter-spacing: 1px;
+        background: linear-gradient(180deg, #fff6da 0%, #f1c76b 55%, #c98d2f 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .login-subtitle {
+        margin: 8px 0 16px;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        font-size: 13px;
+        line-height: 1.5;
+        color: rgba(243, 234, 210, 0.86);
+        letter-spacing: 0.2px;
+      }
+      #login-form {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        position: relative;
+        z-index: 1;
+      }
+      .login-input-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+      #login-password {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px 44px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 223, 150, 0.34);
+        background: rgba(3, 10, 16, 0.62);
+        color: #fff6e0;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 18px;
+        text-align: center;
+        letter-spacing: 4px;
+        outline: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      }
+      #login-password::placeholder {
+        color: rgba(243, 234, 210, 0.48);
+        font-size: 14px;
+        letter-spacing: 0.2px;
+      }
+      .login-keypad {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin: 2px 0 4px;
+      }
+      .keypad-btn {
+        height: 48px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 223, 150, 0.24);
+        background: rgba(255, 255, 255, 0.06);
+        color: #fff6e0;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        font-size: 19px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        cursor: pointer;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+        transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease, box-shadow 0.14s ease;
+      }
+      .keypad-btn:hover {
+        background: rgba(243, 200, 106, 0.18);
+        border-color: rgba(243, 200, 106, 0.65);
+        box-shadow: 0 0 12px rgba(243, 200, 106, 0.18);
+      }
+      .keypad-btn:active {
+        transform: scale(0.94);
+        background: rgba(243, 200, 106, 0.28);
+      }
+      .keypad-btn.action {
+        font-size: 15px;
+        color: rgba(255, 210, 185, 0.92);
+        background: rgba(217, 30, 62, 0.12);
+        border-color: rgba(255, 130, 150, 0.28);
+      }
+      .keypad-btn.action:hover {
+        background: rgba(217, 30, 62, 0.26);
+        border-color: rgba(255, 140, 160, 0.62);
+      }
+      @media (max-height: 700px), (max-width: 380px) {
+        .keypad-btn { height: 44px; font-size: 17px; }
+        .login-card { padding: 18px 18px 16px; }
+      }
+      #login-password:focus {
+        border-color: #f3c86a;
+        box-shadow: 0 0 0 3px rgba(243, 200, 106, 0.2);
+      }
+      #login-eye {
+        position: absolute;
+        right: 8px;
+        width: 34px;
+        height: 34px;
+        border: none;
+        border-radius: 8px;
+        background: transparent;
+        color: rgba(243, 234, 210, 0.72);
+        font-size: 16px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      #login-eye:hover {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.08);
+      }
+      #login-submit {
+        position: relative;
+        overflow: hidden;
+        padding: 13px 18px;
+        border: 1px solid rgba(255, 235, 175, 0.55);
+        border-radius: 12px;
+        background: linear-gradient(135deg, #c92642 0%, #9b1b30 48%, #1e7f4c 100%);
+        color: #fff7e6;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        cursor: pointer;
+        box-shadow: 0 10px 24px rgba(155, 27, 48, 0.35);
+        transition: transform 0.16s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+      }
+      #login-submit::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(110deg, transparent 20%, rgba(255, 240, 185, 0.32) 50%, transparent 80%);
+        transform: translateX(-120%);
+        transition: transform 0.6s ease;
+      }
+      #login-submit:hover::after { transform: translateX(120%); }
+      #login-submit:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 14px 30px rgba(212, 175, 55, 0.28);
+      }
+      #login-submit:active { transform: translateY(0); }
+      #login-submit:disabled { opacity: 0.68; cursor: wait; }
+      .login-demo-hint {
+        margin-top: 2px;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 12.5px;
+        color: rgba(240, 232, 214, 0.68);
+        line-height: 1.4;
+      }
+      .login-demo-hint code {
+        padding: 1px 6px;
+        border-radius: 6px;
+        background: rgba(212, 175, 55, 0.14);
+        border: 1px solid rgba(212, 175, 55, 0.32);
+        color: #f4d88a;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-weight: 600;
+        letter-spacing: 0.8px;
+      }
+      #login-error {
+        min-height: 18px;
+        margin-top: 2px;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 13px;
+        color: #ff99a8;
+      }
+      #login-admin-btn {
+        position: absolute;
+        right: 18px;
+        bottom: 18px;
+        z-index: 4;
+        display: none;
+        width: auto;
+        height: auto;
+        padding: 8px 14px;
+        border-radius: 999px;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 12px;
+        letter-spacing: 0.2px;
+      }
+      #login-admin-btn.ready {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      #lock-toggle,
+      #contribute-toggle {
+        display: none;
+      }
+      #lock-toggle.ready,
+      #contribute-toggle.ready {
+        display: flex;
+      }
+      #contribute-toggle {
+        width: auto;
+        padding: 0 12px;
+        gap: 5px;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.2px;
+        white-space: nowrap;
+      }
+
+      /* ===== Login Tabs & Create Tree Form ===== */
+      .login-tabs {
+        display: flex;
+        gap: 6px;
+        padding: 4px;
+        margin-bottom: 14px;
+        border-radius: 10px;
+        background: rgba(0, 0, 0, 0.34);
+        border: 1px solid rgba(255, 223, 150, 0.2);
+      }
+      .login-tab {
+        flex: 1;
+        padding: 7px 10px;
+        border-radius: 7px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: rgba(245, 232, 204, 0.78);
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+      }
+      .login-tab.active {
+        background: rgba(212, 175, 55, 0.22);
+        border-color: rgba(255, 223, 150, 0.55);
+        color: #fff6df;
+      }
+      #create-tree-form {
+        display: none;
+        flex-direction: column;
+        gap: 10px;
+        text-align: left;
+      }
+      #create-tree-form.active {
+        display: flex;
+      }
+      #login-form.hidden-tab {
+        display: none;
+      }
+      .ct-field {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .ct-field label {
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 11px;
+        font-weight: 600;
+        color: rgba(248, 232, 194, 0.9);
+      }
+      .ct-input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 9px 11px;
+        border-radius: 9px;
+        border: 1px solid rgba(255, 223, 150, 0.28);
+        background: rgba(7, 14, 24, 0.65);
+        color: #fff8e8;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 13px;
+        outline: none;
+      }
+      .ct-input:focus {
+        border-color: #f7d27c;
+      }
+      .ct-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .ct-color {
+        width: 44px;
+        height: 36px;
+        padding: 2px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 223, 150, 0.3);
+        background: rgba(7, 14, 24, 0.65);
+        cursor: pointer;
+      }
+      .ct-file-btn {
+        flex: 1;
+        padding: 8px 10px;
+        border-radius: 8px;
+        border: 1px dashed rgba(255, 223, 150, 0.45);
+        background: rgba(212, 175, 55, 0.1);
+        color: #fce8b2;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        text-align: center;
+      }
+      .ct-file-btn:hover {
+        background: rgba(212, 175, 55, 0.18);
+      }
+      #create-submit {
+        margin-top: 2px;
+        padding: 11px 16px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 223, 150, 0.65);
+        background: linear-gradient(135deg, #1b6f47 0%, #114d31 100%);
+        color: #fff8e6;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      #create-submit:disabled {
+        opacity: 0.68;
+        cursor: wait;
+      }
+      #create-error {
+        min-height: 16px;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 12px;
+        color: #ff99a8;
+        text-align: center;
+      }
+
+      /* ===== Contribute Photo Modal (append-only) ===== */
+      #contribute-panel {
+        position: fixed;
+        inset: 0;
+        z-index: 80;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        box-sizing: border-box;
+        background: rgba(4, 10, 14, 0.72);
+        backdrop-filter: blur(6px);
+      }
+      #contribute-panel.open {
+        display: flex;
+      }
+      .contribute-card {
+        width: min(460px, 100%);
+        max-height: 82vh;
+        max-height: 82dvh;
+        display: flex;
+        flex-direction: column;
+        border-radius: 16px;
+        overflow: hidden;
+        background: linear-gradient(160deg, #fcf7ea 0%, #f4e8cf 100%);
+        border: 2px solid #163a2d;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+        color: #1f2b22;
+        font-family: "Be Vietnam Pro", system-ui, sans-serif;
+      }
+      .contribute-header {
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 18px;
+        border-bottom: 1px solid rgba(176, 130, 48, 0.4);
+      }
+      .contribute-header h3 {
+        margin: 0;
+        font-family: "Playfair Display", serif;
+        font-size: 17px;
+        color: #163a2d;
+      }
+      .contribute-body {
+        min-height: 0;
+        flex: 1;
+        overflow-y: auto;
+        padding: 14px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .contribute-note {
+        margin: 0;
+        font-size: 12px;
+        line-height: 1.45;
+        color: #544736;
+        padding: 8px 10px;
+        border-radius: 8px;
+        background: rgba(158, 31, 45, 0.08);
+        border: 1px solid rgba(158, 31, 45, 0.22);
+      }
+      .contribute-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .contribute-thumb {
+        position: relative;
+        aspect-ratio: 1;
+        border-radius: 8px;
+        overflow: hidden;
+        border: 1px solid rgba(176, 130, 48, 0.55);
+        background: #fffaf0;
+      }
+      .contribute-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .contribute-thumb button {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        width: 20px;
+        height: 20px;
+        padding: 0;
+        border: none;
+        border-radius: 50%;
+        background: rgba(22, 58, 45, 0.85);
+        color: #fff;
+        font-size: 12px;
+        line-height: 20px;
+        cursor: pointer;
+      }
+      .contribute-footer {
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 12px 18px;
+        border-top: 1px solid rgba(176, 130, 48, 0.35);
+      }
+      .contribute-toast {
+        font-size: 12px;
+        color: #163a2d;
+      }
+      .contribute-toast.error {
+        color: #9e1f2d;
+        font-weight: 600;
+      }
+      .contribute-btn {
+        padding: 8px 14px;
+        border-radius: 8px;
+        border: 1px solid rgba(22, 58, 45, 0.35);
+        background: rgba(22, 58, 45, 0.08);
+        color: #163a2d;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .contribute-btn.primary {
+        background: #9e1f2d;
+        border-color: #d9b066;
+        color: #fff8ec;
+      }
+      .contribute-btn:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .garland-bulb,
+        .login-card.shake,
+        #login-submit::after {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+
+      /* ===== Mobile Landscape Optimization ===== */
+      @media (orientation: landscape) and (max-height: 540px) {
+        #ui-layer {
+          padding: 10px max(14px, env(safe-area-inset-right)) 10px max(14px, env(safe-area-inset-left));
+        }
+
+        h1 {
+          font-size: clamp(24px, 4.5vw, 34px);
+          letter-spacing: 1.5px;
+        }
+
+        .subtitle {
+          font-size: 10px;
+          letter-spacing: 2px;
+          margin-top: 2px;
+        }
+
+        .music-container {
+          top: 10px;
+          right: max(14px, env(safe-area-inset-right));
+          gap: 6px;
+        }
+
+        .music-container .glass-btn {
+          padding: 6px 10px;
+          font-size: 12px;
+        }
+
+        .music-container .glass-btn .icon-only {
+          font-size: 14px;
+        }
+
+        .controls-container {
+          bottom: 10px;
+          right: max(14px, env(safe-area-inset-right));
+          gap: 6px;
+        }
+
+        .btn-group {
+          display: none !important;
+        }
+
+        #webcam-wrapper {
+          width: 96px;
+          height: 72px;
+          margin-bottom: 0;
+        }
+
+        #cam-retry-btn {
+          font-size: 10px;
+          padding: 4px;
+        }
+
+        .hint-container {
+          bottom: 10px;
+          left: max(14px, env(safe-area-inset-left));
+        }
+
+        #gesture-guide {
+          bottom: 10px;
+          left: max(14px, env(safe-area-inset-left));
+          right: auto;
+          max-width: calc(100vw - 134px - env(safe-area-inset-left) - env(safe-area-inset-right));
+          padding: 6px 10px;
+        }
+
+        .gesture-header {
+          margin-bottom: 4px;
+          gap: 8px;
+        }
+
+        .gesture-script {
+          font-size: 16px;
+        }
+
+        .gesture-stage {
+          font-size: 10px;
+        }
+
+        .gesture-tip {
+          font-size: 9.5px;
+          padding: 1px 6px;
+        }
+
+        .gesture-list {
+          gap: 5px 8px;
+          flex-wrap: nowrap;
+          overflow-x: auto;
+          -webkit-overflow-scrolling: touch;
+          scrollbar-width: none;
+        }
+
+        .gesture-list::-webkit-scrollbar {
+          display: none;
+        }
+
+        .gesture-item {
+          padding: 3px 6px;
+          flex-shrink: 0;
+        }
+
+        .g-medal {
+          width: 24px;
+          height: 24px;
+        }
+
+        .g-medal svg {
+          width: 13px;
+          height: 13px;
+        }
+
+        .g-name {
+          font-size: 11px;
+        }
+
+        .g-desc {
+          font-size: 9.5px;
+        }
+
+        #wish-text {
+          font-size: clamp(18px, 3.2vw, 28px);
+          letter-spacing: clamp(1px, 0.25vw, 3px);
+          line-height: 1.3;
+          margin-bottom: 4px;
+        }
+
+        #wish-signature {
+          font-size: 12px;
+        }
+
+        #login-gate {
+          padding: 8px max(14px, env(safe-area-inset-right)) 8px max(14px, env(safe-area-inset-left));
+        }
+
+        #login-garland {
+          height: 36px;
+          opacity: 0.75;
+        }
+
+        .login-card {
+          width: min(680px, calc(100vw - 28px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+          max-height: calc(100dvh - 16px);
+          padding: 12px 18px;
+          border-radius: 16px;
+        }
+
+        .login-crest {
+          display: none;
+        }
+
+        #login-title {
+          font-size: 24px;
+          line-height: 1.05;
+        }
+
+        .login-subtitle {
+          margin: 2px 0 8px;
+          font-size: 11.5px;
+          line-height: 1.3;
+        }
+
+        .login-tabs {
+          max-width: 320px;
+          margin: 0 auto 10px;
+        }
+
+        .login-tab {
+          padding: 5px 10px;
+          font-size: 11.5px;
+        }
+
+        #login-form {
+          display: grid;
+          grid-template-columns: 1fr minmax(200px, 240px);
+          grid-template-rows: auto auto auto auto;
+          grid-template-areas:
+            "input keypad"
+            "submit keypad"
+            "hint keypad"
+            "error keypad";
+          gap: 7px 16px;
+          align-items: center;
+          text-align: center;
+        }
+
+        .login-input-wrap { grid-area: input; }
+        .login-keypad {
+          grid-area: keypad;
+          gap: 5px;
+          margin: 0;
+        }
+        #login-submit {
+          grid-area: submit;
+          padding: 10px 14px;
+          font-size: 13px;
+        }
+        .login-demo-hint {
+          grid-area: hint;
+          font-size: 11.5px;
+          margin-top: 0;
+        }
+        #login-error {
+          grid-area: error;
+          font-size: 11.5px;
+          min-height: 14px;
+          margin-top: 0;
+        }
+
+        #login-password {
+          padding: 9px 38px;
+          font-size: 16px;
+        }
+
+        .keypad-btn {
+          height: 36px;
+          font-size: 15px;
+          border-radius: 9px;
+        }
+
+        #login-form.hidden-tab {
+          display: none;
+        }
+
+        #create-tree-form.active {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 6px 12px;
+          text-align: left;
+        }
+
+        #create-tree-form .ct-field {
+          margin: 0;
+        }
+
+        #create-submit,
+        #create-error {
+          grid-column: 1 / -1;
+        }
+
+        .settings-card,
+        .contribute-card {
+          width: min(560px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+          max-height: calc(100dvh - 16px);
+          padding: 14px 18px;
+        }
+      }
     </style>
 
     <script type="importmap">
@@ -501,7 +1765,110 @@
   </head>
 
   <body>
-    <div id="loader">
+    <div id="login-gate" role="dialog" aria-modal="true" aria-labelledby="login-title">
+      <canvas id="login-snow-canvas"></canvas>
+      <svg id="login-garland" viewBox="0 0 1200 76" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,12 Q150,58 300,18 T600,22 T900,18 T1200,14" fill="none" stroke="rgba(255,232,175,0.42)" stroke-width="2" />
+        <g>
+          <circle class="garland-bulb" cx="75" cy="30" r="6" fill="#ffd97d" style="color:#ffd97d" />
+          <circle class="garland-bulb b2" cx="170" cy="40" r="6" fill="#ff5a7a" style="color:#ff5a7a" />
+          <circle class="garland-bulb b3" cx="275" cy="24" r="6" fill="#4ef0a0" style="color:#4ef0a0" />
+          <circle class="garland-bulb b4" cx="385" cy="18" r="6" fill="#9ee7ff" style="color:#9ee7ff" />
+          <circle class="garland-bulb b5" cx="490" cy="34" r="6" fill="#ffd97d" style="color:#ffd97d" />
+          <circle class="garland-bulb" cx="600" cy="22" r="6" fill="#ff5a7a" style="color:#ff5a7a" />
+          <circle class="garland-bulb b2" cx="710" cy="16" r="6" fill="#4ef0a0" style="color:#4ef0a0" />
+          <circle class="garland-bulb b3" cx="815" cy="32" r="6" fill="#ffd97d" style="color:#ffd97d" />
+          <circle class="garland-bulb b4" cx="925" cy="20" r="6" fill="#ff5a7a" style="color:#ff5a7a" />
+          <circle class="garland-bulb b5" cx="1030" cy="36" r="6" fill="#9ee7ff" style="color:#9ee7ff" />
+          <circle class="garland-bulb" cx="1135" cy="24" r="6" fill="#4ef0a0" style="color:#4ef0a0" />
+        </g>
+      </svg>
+
+      <div class="login-card" id="login-card">
+        <svg class="login-crest" viewBox="0 0 68 68" aria-hidden="true">
+          <circle cx="34" cy="34" r="29" fill="rgba(212,175,55,0.12)" stroke="rgba(255,223,150,0.45)" stroke-width="1.5" />
+          <path d="M34 11 L38.5 23.5 L51.5 23.5 L41 31 L44.8 43.5 L34 36 L23.2 43.5 L27 31 L16.5 23.5 L29.5 23.5 Z" fill="#f7d27c" />
+          <path d="M18 49 Q26 42 34 49 Q42 42 50 49 Q42 55 34 51 Q26 55 18 49 Z" fill="#2bc472" />
+          <circle cx="34" cy="49" r="3" fill="#ff4d6d" />
+          <circle cx="29" cy="51" r="2.2" fill="#ff6b86" />
+          <circle cx="39" cy="51" r="2.2" fill="#ff6b86" />
+        </svg>
+        <h2 id="login-title">Merry Christmas</h2>
+        <p class="login-subtitle" id="login-subtitle">Nhập mật khẩu để mở cây thông &amp; lời chúc dành riêng cho bạn</p>
+
+        <div class="login-tabs" role="tablist" aria-label="Chế độ truy cập">
+          <button type="button" class="login-tab active" id="tab-open-tree" role="tab" aria-selected="true">Mở cây thông</button>
+          <button type="button" class="login-tab" id="tab-create-tree" role="tab" aria-selected="false">✨ Tạo cây mới</button>
+        </div>
+
+        <form id="login-form" autocomplete="off">
+          <div class="login-input-wrap">
+            <input
+              type="password"
+              id="login-password"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              maxlength="20"
+              placeholder="Nhập mật khẩu số..."
+              autocomplete="off"
+              autofocus
+            />
+            <button type="button" id="login-eye" title="Hiện/ẩn mật khẩu" aria-label="Hiện hoặc ẩn mật khẩu">👁</button>
+          </div>
+          <div class="login-keypad" id="login-keypad" role="group" aria-label="Bàn phím số">
+            <button type="button" class="keypad-btn" data-key="1">1</button>
+            <button type="button" class="keypad-btn" data-key="2">2</button>
+            <button type="button" class="keypad-btn" data-key="3">3</button>
+            <button type="button" class="keypad-btn" data-key="4">4</button>
+            <button type="button" class="keypad-btn" data-key="5">5</button>
+            <button type="button" class="keypad-btn" data-key="6">6</button>
+            <button type="button" class="keypad-btn" data-key="7">7</button>
+            <button type="button" class="keypad-btn" data-key="8">8</button>
+            <button type="button" class="keypad-btn" data-key="9">9</button>
+            <button type="button" class="keypad-btn action" data-action="clear" title="Xoá hết">C</button>
+            <button type="button" class="keypad-btn" data-key="0">0</button>
+            <button type="button" class="keypad-btn action" data-action="back" title="Xoá 1 số">⌫</button>
+          </div>
+          <button type="submit" id="login-submit">Mở Quà Giáng Sinh 🎄</button>
+          <div class="login-demo-hint">Gợi ý thử nghiệm: nhập mật khẩu <code>2512</code> ✨</div>
+          <div id="login-error" role="alert" aria-live="polite"></div>
+        </form>
+
+        <form id="create-tree-form" autocomplete="off">
+          <div class="ct-field">
+            <label for="create-recipient">Tên người nhận / Tên cây thông</label>
+            <input type="text" id="create-recipient" class="ct-input" maxlength="60" placeholder="Ví dụ: Gia đình nhỏ, Thỏ Trắng..." required />
+          </div>
+          <div class="ct-field">
+            <label for="create-password">Mật khẩu số riêng (4–20 chữ số)</label>
+            <input type="password" id="create-password" class="ct-input" inputmode="numeric" pattern="[0-9]*" minlength="4" maxlength="20" placeholder="Ví dụ: 2412" autocomplete="off" required />
+          </div>
+          <div class="ct-field">
+            <label for="create-wish">Lời chúc (tuỳ chọn)</label>
+            <input type="text" id="create-wish" class="ct-input" maxlength="240" placeholder="Wishing you a warm and joyful Christmas." />
+          </div>
+          <div class="ct-row">
+            <div class="ct-field" style="flex:0 0 auto;">
+              <label for="create-leaf">Màu lá</label>
+              <input type="color" id="create-leaf" class="ct-color" value="#20c268" />
+            </div>
+            <div class="ct-field" style="flex:1;min-width:0;">
+              <label>Ảnh ban đầu (tuỳ chọn)</label>
+              <button type="button" id="create-photos-btn" class="ct-file-btn">+ Chọn ảnh (0)</button>
+              <input type="file" id="create-photos" accept=".jpg,.jpeg,.png,.webp,.gif" multiple hidden />
+            </div>
+          </div>
+          <button type="submit" id="create-submit">Tạo &amp; Mở Cây Thông 🎄</button>
+          <div id="create-error" role="alert" aria-live="polite"></div>
+        </form>
+      </div>
+
+      <button type="button" id="login-admin-btn" class="glass-btn" title="Quản lý mật khẩu & cây thông">
+        ⚙ Quản lý mật khẩu
+      </button>
+    </div>
+
+    <div id="loader" class="boot-hidden">
       <div class="spinner"></div>
       <div class="loader-text">Loading Holiday Magic</div>
     </div>
@@ -522,6 +1889,12 @@
       </div>
 
       <div class="music-container">
+        <button class="glass-btn" id="contribute-toggle" title="Góp ảnh vào cây thông (chỉ thêm, không xoá)">
+          <span>+ 📷 Góp ảnh</span>
+        </button>
+        <button class="glass-btn" id="lock-toggle" title="Đổi mật khẩu / Khoá">
+          <span class="icon-only">🔒</span>
+        </button>
         <button class="glass-btn" id="settings-toggle" title="Settings">
           <span class="icon-only">⚙</span>
         </button>
@@ -530,9 +1903,33 @@
         </button>
       </div>
 
+      <div id="gesture-guide" aria-live="polite"></div>
+
       <div class="controls-container">
         <div id="webcam-wrapper">
           <canvas id="webcam-preview"></canvas>
+          <button type="button" id="cam-retry-btn" title="Bật lại nhận diện camera">
+            📷 Bật camera
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="contribute-panel" aria-hidden="true">
+      <div class="contribute-card" role="dialog" aria-modal="true" aria-labelledby="contribute-title">
+        <div class="contribute-header">
+          <h3 id="contribute-title">Góp ảnh vào cây thông</h3>
+          <button type="button" class="contribute-btn" id="contribute-close" aria-label="Đóng">Đóng</button>
+        </div>
+        <div class="contribute-body">
+          <p class="contribute-note">Ảnh bạn tải lên sẽ được treo ngay lên cây thông này. Vì lý do lưu giữ kỷ niệm, ảnh đã góp <strong>không thể xoá</strong>.</p>
+          <button type="button" class="ct-file-btn" id="contribute-pick-btn">+ Chọn ảnh từ máy (.jpg, .png, .webp, .gif)</button>
+          <input type="file" id="contribute-file" accept=".jpg,.jpeg,.png,.webp,.gif" multiple hidden />
+          <div class="contribute-grid" id="contribute-grid"></div>
+        </div>
+        <div class="contribute-footer">
+          <span class="contribute-toast" id="contribute-toast"></span>
+          <button type="button" class="contribute-btn primary" id="contribute-upload">Tải ảnh lên</button>
         </div>
       </div>
     </div>
@@ -540,6 +1937,23 @@
     <div id="settings-panel" aria-hidden="true">
       <div class="settings-card" role="dialog" aria-labelledby="settings-title">
         <h2 id="settings-title">Settings</h2>
+
+        <div class="settings-field">
+          <label for="set-profile">Hồ sơ cây thông (Mật khẩu)</label>
+          <div class="settings-row">
+            <select id="set-profile" class="s-select"></select>
+            <button class="s-btn" type="button" id="set-profile-new">+ Mới</button>
+            <button class="s-btn danger" type="button" id="set-profile-del">Xoá</button>
+          </div>
+          <div id="set-profile-pw-badge" hidden></div>
+        </div>
+
+        <div class="settings-field">
+          <label for="set-password">Mật khẩu <span class="settings-note" id="set-password-hint">(chỉ gồm chữ số)</span></label>
+          <input type="text" id="set-password" inputmode="numeric" pattern="[0-9]*" maxlength="20" placeholder="Để trống để giữ mật khẩu hiện tại" autocomplete="off" />
+        </div>
+
+        <hr class="profile-divider" />
 
         <div class="settings-field">
           <label for="set-recipient">Tên người nhận</label>
@@ -569,8 +1983,10 @@
           <div class="photo-grid" id="set-photo-grid"></div>
           <div class="settings-row">
             <button class="s-btn" type="button" id="set-photo-add">+ Thêm ảnh</button>
+            <button class="s-btn" type="button" id="set-photo-pick">+ Chọn từ kho</button>
             <input type="file" id="set-photo-input" accept="image/*" multiple />
           </div>
+          <div class="photo-picker" id="set-photo-picker" hidden></div>
           <div class="settings-note" id="set-photo-note"></div>
         </div>
 
@@ -584,8 +2000,8 @@
         </div>
 
         <div class="settings-note">
-          Bấm Lưu thì ảnh, nhạc và chữ được ghi thẳng vào thư mục dự án
-          (assets/photos, assets/music, config.json).
+          Bấm Lưu để ghi hồ sơ vào thư mục dự án
+          (profiles/, assets/photos, assets/music). Mật khẩu được băm SHA-256 trước khi lưu.
         </div>
 
         <div class="settings-actions">
@@ -656,14 +2072,17 @@
         prevMode: "TREE",
         focusIndex: -1,
         focusTarget: null,
+        lastFocusTime: 0,
         hand: { detected: false, x: 0, y: 0 },
         rotation: { x: 0, y: 0 },
         isFestiveLocked: false,
         isEndingLocked: false,
         cableCarLaunched: false,
 
+        victoryStart: 0,
         oneFingerStart: 0,
         nickMorphTriggered: false,
+        remoteOverride: false,
       };
 
       let scene, camera, renderer, composer, bloomPass;
@@ -672,6 +2091,7 @@
       let clock = new THREE.Clock();
 
       let particleSystem = [];
+      let nextPhotoOrder = 0;
       let foliageSystem = null;
       let trunkSystem = null;
       let photoMeshGroup = new THREE.Group();
@@ -716,10 +2136,147 @@
       const SETTINGS = { ...DEFAULT_SETTINGS };
       let settingsEditable = false; // true khi chạy bằng server.js (start.bat)
       let availableSongs = [];
+      let availablePhotos = [];
+      let profileSummaries = [];
+      let currentProfileHash = "";
+      let treeInitialized = false;
+      let audioInitialized = false;
+      let loginSnow = null;
+      let openSettingsModal = null;
+      let settingsBound = false;
+      let adminSessionToken = "";
+      let restoreSessionFn = null;
+      let sessionTimerId = 0;
+      let sessionExpiresAt = 0;
+      const SESSION_KEY = "xmas_unlock_session";
+      const SESSION_TTL_MS = 10 * 60 * 1000; // 10 phút
+
+      function saveUnlockSession(hash, expiresAt = Date.now() + SESSION_TTL_MS) {
+        sessionExpiresAt = expiresAt;
+        try {
+          localStorage.setItem(SESSION_KEY, JSON.stringify({ hash, expiresAt }));
+        } catch {}
+      }
+
+      function readUnlockSession() {
+        try {
+          const raw = localStorage.getItem(SESSION_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (
+            typeof parsed?.hash === "string" &&
+            /^[0-9a-f]{64}$/.test(parsed.hash) &&
+            typeof parsed?.expiresAt === "number" &&
+            parsed.expiresAt > Date.now()
+          ) {
+            return { hash: parsed.hash, expiresAt: parsed.expiresAt };
+          }
+        } catch {}
+        clearUnlockSession();
+        return null;
+      }
+
+      function clearUnlockSession() {
+        if (sessionTimerId) {
+          clearTimeout(sessionTimerId);
+          sessionTimerId = 0;
+        }
+        sessionExpiresAt = 0;
+        try {
+          localStorage.removeItem(SESSION_KEY);
+        } catch {}
+      }
+
+      async function fetchProfileByHash(hash) {
+        try {
+          if (settingsEditable) {
+            const res = await fetch("./api/unlock", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ hash }),
+            });
+            if (!res.ok) return null;
+            const data = await res.json();
+            return data?.admin ? null : data;
+          }
+          const res = await fetch(`./profiles/${hash}.json`, { cache: "no-store" });
+          if (!res.ok) return null;
+          return await res.json();
+        } catch {
+          return null;
+        }
+      }
 
       const isHexColor = (v) => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v);
       const assetUrl = (p) => "./" + String(p).replace(/^\.?\//, "").split("/").map(encodeURIComponent).join("/");
       const fileName = (p) => String(p).split("/").pop();
+
+      function normalizePassword(raw) {
+        return String(raw || "").trim().toLowerCase();
+      }
+
+      // Pure-JS SHA-256 fallback (dùng khi mở qua HTTP LAN không có crypto.subtle)
+      function sha256Fallback(ascii) {
+        function rrot(v, a) { return (v >>> a) | (v << (32 - a)); }
+        const maxWord = 4294967296;
+        const words = [];
+        const bytes = new TextEncoder().encode(ascii);
+        const bitLen = bytes.length * 8;
+        let hash = [
+          0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+          0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19,
+        ];
+        const k = [
+          0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+          0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+          0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+          0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+          0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+          0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+          0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+          0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2,
+        ];
+        const padded = Array.from(bytes);
+        padded.push(0x80);
+        while (padded.length % 64 !== 56) padded.push(0);
+        for (let i = 0; i < padded.length; i += 4) {
+          words.push((padded[i] << 24) | (padded[i + 1] << 16) | (padded[i + 2] << 8) | padded[i + 3]);
+        }
+        words.push(Math.floor(bitLen / maxWord) >>> 0, bitLen >>> 0);
+        const w = new Array(64);
+        for (let j = 0; j < words.length; j += 16) {
+          for (let i = 0; i < 16; i++) w[i] = words[j + i] | 0;
+          for (let i = 16; i < 64; i++) {
+            const s0 = rrot(w[i - 15], 7) ^ rrot(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+            const s1 = rrot(w[i - 2], 17) ^ rrot(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+            w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+          }
+          let [a, b, c, d, e, f, g, h] = hash;
+          for (let i = 0; i < 64; i++) {
+            const S1 = rrot(e, 6) ^ rrot(e, 11) ^ rrot(e, 25);
+            const ch = (e & f) ^ (~e & g);
+            const t1 = (h + S1 + ch + k[i] + w[i]) | 0;
+            const S0 = rrot(a, 2) ^ rrot(a, 13) ^ rrot(a, 22);
+            const maj = (a & b) ^ (a & c) ^ (b & c);
+            const t2 = (S0 + maj) | 0;
+            h = g; g = f; f = e; e = (d + t1) | 0;
+            d = c; c = b; b = a; a = (t1 + t2) | 0;
+          }
+          hash = [
+            (hash[0] + a) | 0, (hash[1] + b) | 0, (hash[2] + c) | 0, (hash[3] + d) | 0,
+            (hash[4] + e) | 0, (hash[5] + f) | 0, (hash[6] + g) | 0, (hash[7] + h) | 0,
+          ];
+        }
+        return hash.map((v) => (v >>> 0).toString(16).padStart(8, "0")).join("");
+      }
+
+      async function sha256Hex(str) {
+        if (window.crypto?.subtle) {
+          const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+          return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+        }
+        return sha256Fallback(str);
+      }
 
       function applyConfig(cfg) {
         for (const k of ["recipient", "wish", "signature", "music"])
@@ -727,25 +2284,424 @@
         if (isHexColor(cfg.leafColor)) SETTINGS.leafColor = cfg.leafColor;
         if (Array.isArray(cfg.photos)) SETTINGS.photos = cfg.photos.filter((p) => typeof p === "string");
         if (Array.isArray(cfg.songs)) availableSongs = cfg.songs;
+        if (Array.isArray(cfg.allPhotos)) availablePhotos = cfg.allPhotos;
+        if (Array.isArray(cfg.profiles)) profileSummaries = cfg.profiles;
         DEFAULT_RESOURCES.music = SETTINGS.music ? assetUrl(SETTINGS.music) : "";
         DEFAULT_RESOURCES.photos = SETTINGS.photos.map(assetUrl);
         CONFIG.colors.emeraldGreen = parseInt(SETTINGS.leafColor.slice(1), 16);
       }
 
-      // Có server.js: đọc /api/config (sửa được). Không có: đọc config.json (chỉ xem).
-      async function loadConfig() {
+      async function checkServerStatus() {
         try {
-          const res = await fetch("./api/config", { cache: "no-store" });
+          const res = await fetch("./api/status", { cache: "no-store" });
           if (res.ok) {
-            applyConfig(await res.json());
-            settingsEditable = true;
+            const data = await res.json();
+            settingsEditable = !!data.editable;
+            if (Array.isArray(data.songs)) availableSongs = data.songs;
+            if (Array.isArray(data.allPhotos)) availablePhotos = data.allPhotos;
             return;
           }
         } catch {}
-        try {
-          const res = await fetch("./config.json", { cache: "no-store" });
-          if (res.ok) applyConfig(await res.json());
-        } catch {}
+        settingsEditable = false;
+      }
+
+      // ===== 3-Layer Christmas Snowfall Canvas for Login Gate =====
+      function createLoginSnow(canvas) {
+        const ctx = canvas.getContext("2d");
+        const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        let width = 0, height = 0, dpr = 1;
+        let rafId = 0, lastTs = 0, running = false;
+        let pointerX = 0, pointerY = 0;
+        let flakes = [];
+
+        function seedFlakes() {
+          const count = reduced ? 36 : (width < 640 ? 68 : 115);
+          flakes = Array.from({ length: count }, (_, i) => {
+            const layer = i % 3; // 0=xa, 1=trung, 2=gần
+            return {
+              layer,
+              x: Math.random() * width,
+              y: Math.random() * height,
+              r: layer === 0 ? 1 + Math.random() * 1.4 : layer === 1 ? 1.8 + Math.random() * 2.1 : 3.2 + Math.random() * 3.4,
+              vy: layer === 0 ? 18 + Math.random() * 16 : layer === 1 ? 34 + Math.random() * 24 : 58 + Math.random() * 36,
+              drift: (Math.random() - 0.5) * 14,
+              phase: Math.random() * Math.PI * 2,
+              sway: layer === 0 ? 8 : layer === 1 ? 18 : 28,
+              alpha: layer === 0 ? 0.3 + Math.random() * 0.25 : layer === 1 ? 0.52 + Math.random() * 0.28 : 0.72 + Math.random() * 0.22,
+            };
+          });
+        }
+
+        function resize() {
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          width = window.innerWidth;
+          height = window.innerHeight;
+          canvas.width = Math.max(1, Math.floor(width * dpr));
+          canvas.height = Math.max(1, Math.floor(height * dpr));
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          seedFlakes();
+        }
+
+        function draw(ts) {
+          if (!running) return;
+          const dt = Math.min(0.05, lastTs ? (ts - lastTs) / 1000 : 0.016);
+          lastTs = ts;
+          ctx.clearRect(0, 0, width, height);
+
+          const t = ts * 0.001;
+          for (const f of flakes) {
+            if (!reduced) {
+              f.y += f.vy * dt;
+              f.x += (f.drift + Math.sin(t * 0.8 + f.phase) * f.sway * 0.45) * dt;
+              if (f.y > height + 12) { f.y = -12; f.x = Math.random() * width; }
+              if (f.x > width + 16) f.x = -16;
+              if (f.x < -16) f.x = width + 16;
+            }
+            const px = f.x + pointerX * (f.layer + 1) * 10;
+            const py = f.y + pointerY * (f.layer + 1) * 6;
+            if (f.layer === 2) {
+              const g = ctx.createRadialGradient(px, py, 0, px, py, f.r * 1.4);
+              g.addColorStop(0, `rgba(255,250,240,${f.alpha})`);
+              g.addColorStop(1, "rgba(255,250,240,0)");
+              ctx.fillStyle = g;
+              ctx.beginPath();
+              ctx.arc(px, py, f.r * 1.4, 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              ctx.fillStyle = `rgba(255,250,242,${f.alpha})`;
+              ctx.beginPath();
+              ctx.arc(px, py, f.r, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          if (!reduced) rafId = requestAnimationFrame(draw);
+        }
+
+        function onMove(e) {
+          pointerX = (e.clientX / Math.max(1, width) - 0.5) * 2;
+          pointerY = (e.clientY / Math.max(1, height) - 0.5) * 2;
+        }
+
+        resize();
+        window.addEventListener("resize", resize);
+        window.addEventListener("pointermove", onMove, { passive: true });
+
+        return {
+          start() {
+            if (running) return;
+            running = true;
+            lastTs = 0;
+            draw(performance.now());
+          },
+          stop() {
+            running = false;
+            if (rafId) cancelAnimationFrame(rafId);
+            rafId = 0;
+          },
+        };
+      }
+
+      async function unlockWithPassword(rawPassword) {
+        const clean = normalizePassword(rawPassword);
+        if (!clean) throw new Error("Vui lòng nhập mật khẩu số nhé");
+        if (!/^\d+$/.test(clean)) throw new Error("Mật khẩu chỉ gồm chữ số (0-9) nhé ❄️");
+        if (clean === "1104" && !settingsEditable) {
+          await checkServerStatus();
+          if (settingsEditable) setupSettings();
+          else throw new Error("Cài đặt chỉ mở được khi chạy local bằng start.bat / npm start ⚙️");
+        }
+        const hash = await sha256Hex(clean);
+        let data;
+        if (settingsEditable) {
+          const res = await fetch("./api/unlock", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ hash }),
+          });
+          if (!res.ok) throw new Error("Mật khẩu chưa đúng, hãy thử lại nhé ❄️");
+          data = await res.json();
+          if (data.admin) {
+            if (typeof data.adminToken === "string") adminSessionToken = data.adminToken;
+            return { admin: true };
+          }
+        } else {
+          const res = await fetch(`./profiles/${hash}.json`, { cache: "no-store" });
+          if (!res.ok) throw new Error("Mật khẩu chưa đúng, hãy thử lại nhé ❄️");
+          data = await res.json();
+        }
+        return { hash, data };
+      }
+
+      function setupLoginGate() {
+        const gate = document.getElementById("login-gate");
+        const card = document.getElementById("login-card");
+        const form = document.getElementById("login-form");
+        const input = document.getElementById("login-password");
+        const keypad = document.getElementById("login-keypad");
+        const eye = document.getElementById("login-eye");
+        const submit = document.getElementById("login-submit");
+        const errEl = document.getElementById("login-error");
+        const lockBtn = document.getElementById("lock-toggle");
+        const contributeBtn = document.getElementById("contribute-toggle");
+        const snowCanvas = document.getElementById("login-snow-canvas");
+        const tabOpen = document.getElementById("tab-open-tree");
+        const tabCreate = document.getElementById("tab-create-tree");
+        const subtitleEl = document.getElementById("login-subtitle");
+        const createForm = document.getElementById("create-tree-form");
+        const createRecipient = document.getElementById("create-recipient");
+        const createPassword = document.getElementById("create-password");
+        const createWish = document.getElementById("create-wish");
+        const createLeaf = document.getElementById("create-leaf");
+        const createPhotosInput = document.getElementById("create-photos");
+        const createPhotosBtn = document.getElementById("create-photos-btn");
+        const createSubmit = document.getElementById("create-submit");
+        const createErr = document.getElementById("create-error");
+        let createPhotoFiles = [];
+
+        function setLoginTab(mode) {
+          const isCreate = mode === "create";
+          tabOpen?.classList.toggle("active", !isCreate);
+          tabOpen?.setAttribute("aria-selected", String(!isCreate));
+          tabCreate?.classList.toggle("active", isCreate);
+          tabCreate?.setAttribute("aria-selected", String(isCreate));
+          form.classList.toggle("hidden-tab", isCreate);
+          createForm?.classList.toggle("active", isCreate);
+          if (subtitleEl) {
+            subtitleEl.textContent = isCreate
+              ? "Tạo cây thông riêng với mật khẩu chỉ của bạn"
+              : "Nhập mật khẩu để mở cây thông & lời chúc dành riêng cho bạn";
+          }
+          errEl.textContent = "";
+          if (createErr) createErr.textContent = "";
+          if (isCreate) createRecipient?.focus();
+          else input.focus();
+        }
+
+        tabOpen?.addEventListener("click", () => setLoginTab("open"));
+        tabCreate?.addEventListener("click", () => setLoginTab("create"));
+
+        createPassword?.addEventListener("input", () => {
+          createPassword.value = createPassword.value.replace(/\D+/g, "");
+        });
+        createPhotosBtn?.addEventListener("click", () => createPhotosInput?.click());
+        createPhotosInput?.addEventListener("change", (e) => {
+          createPhotoFiles = Array.from(e.target.files || []).filter((f) => f.type.startsWith("image/"));
+          if (createPhotosBtn) {
+            createPhotosBtn.textContent = `+ Chọn ảnh (${createPhotoFiles.length})`;
+          }
+        });
+
+        // Chỉ cho phép nhập chữ số
+        input.addEventListener("input", () => {
+          input.value = input.value.replace(/\D+/g, "");
+        });
+
+        // Bàn phím số trên màn hình
+        keypad?.addEventListener("click", (e) => {
+          const btn = e.target.closest("button");
+          if (!btn) return;
+          const key = btn.dataset.key;
+          const action = btn.dataset.action;
+          if (key !== undefined) {
+            if (input.value.length < 20) input.value += key;
+            errEl.textContent = "";
+          } else if (action === "back") {
+            input.value = input.value.slice(0, -1);
+            errEl.textContent = "";
+          } else if (action === "clear") {
+            input.value = "";
+            errEl.textContent = "";
+          }
+        });
+
+        // Spotlight nhẹ theo chuột trên card
+        card.addEventListener("pointermove", (e) => {
+          const r = card.getBoundingClientRect();
+          card.style.setProperty("--mx", `${((e.clientX - r.left) / r.width) * 100}%`);
+          card.style.setProperty("--my", `${((e.clientY - r.top) / r.height) * 100}%`);
+        });
+
+        eye.addEventListener("click", () => {
+          const show = input.type === "password";
+          input.type = show ? "text" : "password";
+          eye.textContent = show ? "🙈" : "👁";
+          input.focus();
+        });
+
+        loginSnow = createLoginSnow(snowCanvas);
+        loginSnow.start();
+
+        function shakeError(msg) {
+          errEl.textContent = msg;
+          card.classList.remove("shake");
+          void card.offsetWidth;
+          card.classList.add("shake");
+          input.select();
+        }
+
+        function lockToGate() {
+          clearUnlockSession();
+          currentProfileHash = "";
+          contributeBtn?.classList.remove("ready");
+          if (audioEl && !audioEl.paused) audioEl.pause();
+          input.value = "";
+          errEl.textContent = "";
+          gate.classList.remove("hidden");
+          void gate.offsetWidth;
+          gate.classList.remove("unlocking");
+          loginSnow?.start();
+          setTimeout(() => input.focus(), 120);
+        }
+
+        function scheduleAutoLock(expiresAt) {
+          if (sessionTimerId) clearTimeout(sessionTimerId);
+          const remaining = expiresAt - Date.now();
+          if (remaining <= 0) {
+            lockToGate();
+            return;
+          }
+          sessionTimerId = setTimeout(() => lockToGate(), remaining);
+        }
+
+        document.addEventListener("visibilitychange", () => {
+          if (!document.hidden && sessionExpiresAt && Date.now() >= sessionExpiresAt) {
+            lockToGate();
+          }
+        });
+
+        async function enterTree(hash, data, opts = {}) {
+          currentProfileHash = hash;
+          const expiresAt = opts.expiresAt || Date.now() + SESSION_TTL_MS;
+          saveUnlockSession(hash, expiresAt);
+          scheduleAutoLock(expiresAt);
+          applyConfig(data);
+
+          // Mở khoá & phát nhạc ngay trong user gesture
+          if (!audioInitialized) {
+            setupAudio();
+            audioInitialized = true;
+          } else {
+            setMusicSrc(DEFAULT_RESOURCES.music);
+            if (audioEl && DEFAULT_RESOURCES.music && !STATE.musicUserPaused) {
+              audioEl.play().catch(() => {});
+            }
+          }
+
+          gate.classList.add("unlocking");
+          lockBtn?.classList.add("ready");
+          if (settingsEditable) contributeBtn?.classList.add("ready");
+          if (opts.instant) {
+            gate.classList.add("hidden");
+            loginSnow?.stop();
+          } else {
+            setTimeout(() => {
+              gate.classList.add("hidden");
+              loginSnow?.stop();
+            }, 760);
+          }
+
+          if (!treeInitialized) {
+            await startTreeExperience();
+            treeInitialized = true;
+          } else {
+            applyTextSettings();
+            applyLeafColor(SETTINGS.leafColor);
+            clearPhotos();
+            createDefaultPhotos();
+            STATE.mode = "TREE";
+            STATE.focusTarget = null;
+            STATE.focusIndex = -1;
+          }
+        }
+
+        restoreSessionFn = async (saved) => {
+          const data = await fetchProfileByHash(saved.hash);
+          if (!data) {
+            clearUnlockSession();
+            return false;
+          }
+          await enterTree(saved.hash, data, { expiresAt: saved.expiresAt, instant: true });
+          return true;
+        };
+
+        form.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          errEl.textContent = "";
+          submit.disabled = true;
+          const oldText = submit.textContent;
+          submit.textContent = "Đang mở quà… ✨";
+          try {
+            const result = await unlockWithPassword(input.value);
+            if (result.admin) {
+              input.value = "";
+              errEl.textContent = "";
+              openSettingsModal?.();
+            } else {
+              await enterTree(result.hash, result.data);
+            }
+          } catch (err) {
+            shakeError(err.message || "Mật khẩu chưa đúng, hãy thử lại nhé ❄️");
+          } finally {
+            submit.disabled = false;
+            submit.textContent = oldText;
+          }
+        });
+
+        lockBtn?.addEventListener("click", (e) => {
+          e.stopPropagation();
+          lockToGate();
+        });
+
+        createForm?.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          if (createErr) createErr.textContent = "";
+          if (!settingsEditable) {
+            await checkServerStatus();
+            if (!settingsEditable) {
+              if (createErr) createErr.textContent = "Tính năng tạo cây mới chỉ hoạt động khi chạy cùng server.js.";
+              return;
+            }
+          }
+          const pass = normalizePassword(createPassword?.value || "");
+          if (!/^\d{4,20}$/.test(pass)) {
+            if (createErr) createErr.textContent = "Mật khẩu phải gồm 4–20 chữ số (0-9).";
+            createPassword?.focus();
+            return;
+          }
+          const oldText = createSubmit.textContent;
+          createSubmit.disabled = true;
+          createSubmit.textContent = "Đang tạo cây thông… ✨";
+          try {
+            const created = await api("POST", "./api/profiles/create", {
+              recipient: createRecipient?.value || "",
+              password: pass,
+              wish: createWish?.value || "",
+              leafColor: createLeaf?.value || "#20c268",
+            }, true);
+            if (createPhotoFiles.length > 0) {
+              createSubmit.textContent = `Đang tải ${createPhotoFiles.length} ảnh…`;
+              for (const file of createPhotoFiles) {
+                const up = await api(
+                  "POST",
+                  `./api/profiles/${encodeURIComponent(created.hash)}/contribute-photo?name=${encodeURIComponent(file.name)}`,
+                  file
+                );
+                if (Array.isArray(up.photos)) created.photos = up.photos;
+              }
+            }
+            createForm.reset();
+            if (createLeaf) createLeaf.value = "#20c268";
+            createPhotoFiles = [];
+            if (createPhotosBtn) createPhotosBtn.textContent = "+ Chọn ảnh (0)";
+            setLoginTab("open");
+            await enterTree(created.hash, created);
+          } catch (err) {
+            if (createErr) createErr.textContent = err.message || "Không tạo được cây thông.";
+          } finally {
+            createSubmit.disabled = false;
+            createSubmit.textContent = oldText;
+          }
+        });
       }
 
       function subtitleText() {
@@ -786,7 +2742,9 @@
         }
         particleSystem = particleSystem.filter((p) => p.type !== "PHOTO");
         if (STATE.mode === "FOCUS") STATE.mode = STATE.prevMode || "TREE";
+        STATE.focusIndex = -1;
         STATE.focusTarget = null;
+        nextPhotoOrder = 0;
       }
 
       function setMusicSrc(src) {
@@ -804,9 +2762,12 @@
       }
 
       async function api(method, url, body, isJson = false) {
+        const headers = {};
+        if (isJson) headers["Content-Type"] = "application/json";
+        if (adminSessionToken) headers["X-Admin-Token"] = adminSessionToken;
         const res = await fetch(url, {
           method,
-          headers: isJson ? { "Content-Type": "application/json" } : undefined,
+          headers: Object.keys(headers).length ? headers : undefined,
           body: isJson ? JSON.stringify(body) : body,
         });
         const data = await res.json().catch(() => ({}));
@@ -814,21 +2775,270 @@
         return data;
       }
 
+      function setupContributeModal() {
+        const $ = (id) => document.getElementById(id);
+        const toggle = $("contribute-toggle");
+        const panel = $("contribute-panel");
+        const closeBtn = $("contribute-close");
+        const pickBtn = $("contribute-pick-btn");
+        const fileInput = $("contribute-file");
+        const grid = $("contribute-grid");
+        const uploadBtn = $("contribute-upload");
+        const toast = $("contribute-toast");
+        if (!toggle || !panel) return;
+
+        let pendingFiles = [];
+        let thumbUrls = [];
+
+        const showToast = (msg, isError = false) => {
+          if (!toast) return;
+          toast.textContent = msg;
+          toast.classList.toggle("error", isError);
+        };
+
+        function clearThumbs() {
+          thumbUrls.forEach((u) => URL.revokeObjectURL(u));
+          thumbUrls = [];
+        }
+
+        function renderPending() {
+          clearThumbs();
+          if (!grid) return;
+          grid.innerHTML = "";
+          pendingFiles.forEach((file, idx) => {
+            const url = URL.createObjectURL(file);
+            thumbUrls.push(url);
+            const cell = document.createElement("div");
+            cell.className = "contribute-thumb";
+            const img = document.createElement("img");
+            img.src = url;
+            img.alt = file.name;
+            const rm = document.createElement("button");
+            rm.type = "button";
+            rm.textContent = "×";
+            rm.setAttribute("aria-label", `Bỏ chọn ${file.name}`);
+            rm.onclick = () => {
+              pendingFiles.splice(idx, 1);
+              renderPending();
+            };
+            cell.append(img, rm);
+            grid.appendChild(cell);
+          });
+          if (uploadBtn) {
+            uploadBtn.textContent = pendingFiles.length
+              ? `Tải ${pendingFiles.length} ảnh lên`
+              : "Tải ảnh lên";
+          }
+        }
+
+        function open() {
+          if (!currentProfileHash || !settingsEditable) return;
+          pendingFiles = [];
+          renderPending();
+          showToast("");
+          panel.classList.add("open");
+          panel.setAttribute("aria-hidden", "false");
+        }
+
+        function close() {
+          clearThumbs();
+          pendingFiles = [];
+          panel.classList.remove("open");
+          panel.setAttribute("aria-hidden", "true");
+        }
+
+        toggle.addEventListener("click", (e) => {
+          e.stopPropagation();
+          open();
+        });
+        closeBtn?.addEventListener("click", close);
+        panel.addEventListener("click", (e) => {
+          if (e.target === panel) close();
+        });
+        window.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && panel.classList.contains("open")) close();
+        });
+        pickBtn?.addEventListener("click", () => fileInput?.click());
+        fileInput?.addEventListener("change", (e) => {
+          for (const f of e.target.files || []) {
+            if (f.type.startsWith("image/")) pendingFiles.push(f);
+          }
+          e.target.value = "";
+          renderPending();
+        });
+        uploadBtn?.addEventListener("click", async () => {
+          if (!pendingFiles.length) {
+            showToast("Hãy chọn ít nhất 1 ảnh trước nhé.", true);
+            return;
+          }
+          if (!currentProfileHash) {
+            showToast("Chưa mở cây thông nào.", true);
+            return;
+          }
+          uploadBtn.disabled = true;
+          try {
+            let latestPhotos = null;
+            for (let i = 0; i < pendingFiles.length; i++) {
+              const f = pendingFiles[i];
+              showToast(`Đang tải ảnh ${i + 1}/${pendingFiles.length}…`);
+              const res = await api(
+                "POST",
+                `./api/profiles/${encodeURIComponent(currentProfileHash)}/contribute-photo?name=${encodeURIComponent(f.name)}`,
+                f
+              );
+              if (Array.isArray(res.photos)) latestPhotos = res.photos;
+            }
+            if (latestPhotos) {
+              SETTINGS.photos = latestPhotos;
+              DEFAULT_RESOURCES.photos = latestPhotos.map(assetUrl);
+              if (treeInitialized) {
+                clearPhotos();
+                createDefaultPhotos();
+              }
+            }
+            showToast("Đã góp ảnh thành công!");
+            setTimeout(() => close(), 700);
+          } catch (err) {
+            showToast("Lỗi tải ảnh: " + err.message, true);
+          } finally {
+            uploadBtn.disabled = false;
+          }
+        });
+      }
+
       function setupSettings() {
         const $ = (id) => document.getElementById(id);
         const panel = $("settings-panel");
         const toast = $("settings-toast");
         const toggle = $("settings-toggle");
-        if (!settingsEditable) return; // xem-only: ẩn nút ⚙
-        toggle.classList.add("ready");
+        if (!settingsEditable || settingsBound) return; // xem-only hoặc đã gắn sự kiện
+        settingsBound = true;
+        // Ẩn nút ⚙: chỉ mở Cài đặt khi nhập mật khẩu 1104 ở màn hình đăng nhập
 
         let draft = null;
         const thumbUrls = [];
+
+        $("set-password").addEventListener("input", (e) => {
+          e.target.value = e.target.value.replace(/\D+/g, "");
+        });
 
         const showToast = (msg, isError = false) => {
           toast.textContent = msg;
           toast.classList.toggle("error", isError);
         };
+
+        function renderProfileSelect() {
+          const sel = $("set-profile");
+          sel.innerHTML = "";
+          const nameCount = new Map();
+          for (const p of profileSummaries) {
+            const label = p.recipient || "Không tên";
+            nameCount.set(label, (nameCount.get(label) || 0) + 1);
+          }
+          for (const p of profileSummaries) {
+            const base = p.recipient || "Không tên";
+            const suffix = nameCount.get(base) > 1 ? ` (${p.hash.slice(0, 6)})` : "";
+            const pwTag = p.password ? ` · MK: ${p.password}` : "";
+            const opt = new Option(`${base}${suffix}${pwTag} · ${p.photoCount} ảnh`, p.hash);
+            sel.add(opt);
+          }
+          if (draft?.hash === "") {
+            const newOpt = new Option("✦ Hồ sơ mới (chưa lưu)", "__new__");
+            sel.add(newOpt);
+            sel.value = "__new__";
+          } else if (draft?.hash) {
+            sel.value = draft.hash;
+          }
+          $("set-profile-del").disabled = !draft?.hash || profileSummaries.length <= 1;
+        }
+
+        function fillFormFromDraft() {
+          $("set-recipient").value = draft.recipient;
+          $("set-wish").value = draft.wish;
+          $("set-signature").value = draft.signature;
+          $("set-leaf").value = draft.leafColor;
+          $("set-password").value = draft.password || "";
+          if (draft.hash && draft.password) {
+            $("set-password").placeholder = "Nhập mật khẩu số...";
+            $("set-password-hint").textContent = "(đang hiển thị — sửa để đổi mật khẩu)";
+          } else if (draft.hash) {
+            $("set-password").placeholder = "Để trống để giữ mật khẩu hiện tại";
+            $("set-password-hint").textContent = "(để trống nếu không đổi)";
+          } else {
+            $("set-password").placeholder = "Bắt buộc nhập mật khẩu mới...";
+            $("set-password-hint").textContent = "(bắt buộc cho hồ sơ mới)";
+          }
+          const pwBadge = $("set-profile-pw-badge");
+          if (pwBadge) {
+            if (draft.hash && draft.password) {
+              pwBadge.hidden = false;
+              pwBadge.innerHTML = `Mật khẩu của hồ sơ này: <code>${draft.password}</code>`;
+            } else if (draft.hash) {
+              pwBadge.hidden = false;
+              pwBadge.textContent = "Mật khẩu hồ sơ này chưa được lưu (nhập mật khẩu mới bên dưới nếu muốn đặt lại)";
+            } else {
+              pwBadge.hidden = true;
+              pwBadge.textContent = "";
+            }
+          }
+          renderProfileSelect();
+          renderPhotos();
+          renderMusic();
+          renderPhotoPicker();
+          if (treeInitialized) applyLeafColor(draft.leafColor);
+        }
+
+        async function loadProfileIntoDraft(hash) {
+          const data = await api("GET", `./api/profiles/${hash}`);
+          if (Array.isArray(data.songs)) availableSongs = data.songs;
+          if (Array.isArray(data.allPhotos)) availablePhotos = data.allPhotos;
+          const summaryPw = profileSummaries.find((p) => p.hash === data.hash)?.password || "";
+          draft = {
+            hash: data.hash,
+            password: data.password || summaryPw,
+            recipient: data.recipient || "",
+            wish: data.wish || "",
+            signature: data.signature || "",
+            leafColor: isHexColor(data.leafColor) ? data.leafColor : DEFAULT_SETTINGS.leafColor,
+            photos: (data.photos || []).map((p) => ({ path: p, name: fileName(p) })),
+            removed: [],
+            newSongs: [],
+            music: data.music || "",
+          };
+          fillFormFromDraft();
+        }
+
+        function renderPhotoPicker() {
+          const picker = $("set-photo-picker");
+          if (!picker) return;
+          picker.innerHTML = "";
+          const used = new Set(draft.photos.filter((p) => p.path).map((p) => p.path));
+          const avail = availablePhotos.filter((p) => !used.has(p));
+          if (!avail.length) {
+            const empty = document.createElement("div");
+            empty.className = "settings-note";
+            empty.style.gridColumn = "1 / -1";
+            empty.textContent = "Đã chọn hết ảnh trong kho assets/photos.";
+            picker.appendChild(empty);
+            return;
+          }
+          for (const p of avail) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.title = "Thêm " + fileName(p);
+            const img = document.createElement("img");
+            img.src = assetUrl(p);
+            img.alt = fileName(p);
+            img.loading = "lazy";
+            btn.appendChild(img);
+            btn.onclick = () => {
+              draft.photos.push({ path: p, name: fileName(p) });
+              renderPhotos();
+              renderPhotoPicker();
+            };
+            picker.appendChild(btn);
+          }
+        }
 
         function renderPhotos() {
           thumbUrls.splice(0).forEach((u) => URL.revokeObjectURL(u));
@@ -848,18 +3058,19 @@
             const del = document.createElement("button");
             del.type = "button";
             del.textContent = "×";
-            del.title = "Xoá ảnh này";
+            del.title = "Gỡ ảnh này khỏi hồ sơ";
             del.onclick = () => {
               if (item.path) draft.removed.push(item.path);
               draft.photos.splice(i, 1);
               renderPhotos();
+              renderPhotoPicker();
             };
             cell.append(img, del);
             grid.appendChild(cell);
           });
           const added = draft.photos.filter((p) => p.file).length;
           const n = draft.photos.length;
-          let note = n ? `${n} ảnh` : "Chưa có ảnh nào. Bấm + Thêm ảnh.";
+          let note = n ? `${n} ảnh` : "Chưa có ảnh nào. Bấm + Thêm ảnh hoặc + Chọn từ kho.";
           if (added || draft.removed.length)
             note += ` (chưa lưu: +${added} / −${draft.removed.length})`;
           $("set-photo-note").textContent = note;
@@ -877,44 +3088,77 @@
         }
 
         async function open() {
-          // đọc lại để thấy cả ảnh/nhạc vừa chép tay vào thư mục
           try {
-            applyConfig(await api("GET", "./api/config"));
-          } catch {}
-          draft = {
-            photos: SETTINGS.photos.map((p) => ({ path: p, name: fileName(p) })),
-            removed: [],
-            newSongs: [],
-            music: SETTINGS.music,
-          };
-          $("set-recipient").value = SETTINGS.recipient;
-          $("set-wish").value = SETTINGS.wish;
-          $("set-signature").value = SETTINGS.signature;
-          $("set-leaf").value = SETTINGS.leafColor;
-          renderPhotos();
-          renderMusic();
+            const list = await api("GET", "./api/profiles");
+            profileSummaries = list.profiles || [];
+            if (Array.isArray(list.songs)) availableSongs = list.songs;
+            if (Array.isArray(list.allPhotos)) availablePhotos = list.allPhotos;
+          } catch (err) {
+            showToast("Không tải được danh sách hồ sơ: " + err.message, true);
+          }
+
+          const targetHash =
+            (currentProfileHash && profileSummaries.some((p) => p.hash === currentProfileHash))
+              ? currentProfileHash
+              : profileSummaries[0]?.hash;
+
+          $("set-photo-picker").hidden = true;
           showToast("");
           panel.classList.add("open");
           panel.setAttribute("aria-hidden", "false");
+
+          if (targetHash) {
+            await loadProfileIntoDraft(targetHash);
+          } else {
+            draft = {
+              hash: "",
+              recipient: "",
+              wish: DEFAULT_SETTINGS.wish,
+              signature: DEFAULT_SETTINGS.signature,
+              leafColor: DEFAULT_SETTINGS.leafColor,
+              photos: [],
+              removed: [],
+              newSongs: [],
+              music: availableSongs[0] ? `assets/music/${availableSongs[0]}` : "",
+            };
+            fillFormFromDraft();
+          }
         }
+        openSettingsModal = open;
 
         function close() {
           panel.classList.remove("open");
           panel.setAttribute("aria-hidden", "true");
-          if (draft) applyLeafColor(SETTINGS.leafColor); // bỏ màu đang xem thử
+          if (draft && treeInitialized) applyLeafColor(SETTINGS.leafColor);
           thumbUrls.splice(0).forEach((u) => URL.revokeObjectURL(u));
           draft = null;
         }
 
         async function save() {
+          if (!draft) return;
           const btn = $("set-save");
+          const newPassword = $("set-password").value;
+          const cleanNewPass = normalizePassword(newPassword);
+          if (!draft.hash && !cleanNewPass) {
+            showToast("Vui lòng nhập mật khẩu số cho hồ sơ mới.", true);
+            $("set-password").focus();
+            return;
+          }
+          if (cleanNewPass && !/^\d+$/.test(cleanNewPass)) {
+            showToast("Mật khẩu chỉ được chứa chữ số (0-9).", true);
+            $("set-password").focus();
+            return;
+          }
+          if (cleanNewPass === "1104") {
+            showToast("Mật khẩu 1104 được dành riêng cho phần Cài đặt.", true);
+            $("set-password").focus();
+            return;
+          }
           btn.disabled = true;
           showToast("Đang lưu…");
           try {
+            const wasActive = !!draft.hash && draft.hash === currentProfileHash;
             const photosBefore = SETTINGS.photos.join("|");
-
-            for (const p of draft.removed)
-              await api("DELETE", `./api/photos?name=${encodeURIComponent(fileName(p))}`);
 
             const order = [];
             for (const item of draft.photos) {
@@ -930,7 +3174,9 @@
               if (music === `new:${i}`) music = r.path;
             }
 
-            const cfg = await api("POST", "./api/config", {
+            const saved = await api("POST", "./api/profiles", {
+              hash: draft.hash,
+              newPassword,
               recipient: $("set-recipient").value,
               wish: $("set-wish").value,
               signature: $("set-signature").value,
@@ -939,18 +3185,42 @@
               photos: order,
             }, true);
 
-            applyConfig(cfg);
-            applyTextSettings();
-            applyLeafColor(SETTINGS.leafColor);
-            setMusicSrc(DEFAULT_RESOURCES.music);
-            if (SETTINGS.photos.join("|") !== photosBefore || draft.removed.length) {
-              clearPhotos();
-              createDefaultPhotos();
+            // Chỉ xoá ảnh khỏi đĩa nếu không còn hồ sơ nào khác dùng
+            for (const p of draft.removed) {
+              await api("DELETE", `./api/photos?name=${encodeURIComponent(fileName(p))}`).catch(() => {});
             }
-            close();
+
+            if (Array.isArray(saved.profiles)) profileSummaries = saved.profiles;
+            if (Array.isArray(saved.songs)) availableSongs = saved.songs;
+            if (Array.isArray(saved.allPhotos)) availablePhotos = saved.allPhotos;
+
+            if (wasActive && treeInitialized) {
+              currentProfileHash = saved.hash;
+              saveUnlockSession(saved.hash, sessionExpiresAt || Date.now() + SESSION_TTL_MS);
+              applyConfig(saved);
+              applyTextSettings();
+              applyLeafColor(SETTINGS.leafColor);
+              setMusicSrc(DEFAULT_RESOURCES.music);
+              if (SETTINGS.photos.join("|") !== photosBefore || draft.removed.length) {
+                clearPhotos();
+                createDefaultPhotos();
+              }
+            }
+            draft.hash = saved.hash;
+            draft.password = saved.password || cleanNewPass || draft.password || "";
+            draft.removed = [];
+            draft.newSongs = [];
+            draft.photos = (saved.photos || []).map((p) => ({ path: p, name: fileName(p) }));
+            draft.recipient = saved.recipient;
+            draft.wish = saved.wish;
+            draft.signature = saved.signature;
+            draft.leafColor = saved.leafColor;
+            draft.music = saved.music;
+            fillFormFromDraft();
+            showToast(wasActive ? "Đã lưu và cập nhật cây thông hiện tại ✓" : "Đã lưu hồ sơ thành công ✓");
           } catch (err) {
             console.warn("Save failed:", err);
-            showToast("Lưu không được: " + err.message + ". Cửa sổ server (start.bat) còn mở không?", true);
+            showToast("Lưu không được: " + err.message, true);
           } finally {
             btn.disabled = false;
           }
@@ -960,6 +3230,50 @@
           e.stopPropagation();
           open();
         });
+        $("set-profile").addEventListener("change", async (e) => {
+          const val = e.target.value;
+          if (val === "__new__") return;
+          try {
+            showToast("Đang tải hồ sơ…");
+            await loadProfileIntoDraft(val);
+            showToast("");
+          } catch (err) {
+            showToast(err.message, true);
+          }
+        });
+        $("set-profile-new").onclick = () => {
+          draft = {
+            hash: "",
+            password: "",
+            recipient: "",
+            wish: "Wishing you a warm and joyful Christmas.",
+            signature: "— With love",
+            leafColor: DEFAULT_SETTINGS.leafColor,
+            photos: [],
+            removed: [],
+            newSongs: [],
+            music: availableSongs[0] ? `assets/music/${availableSongs[0]}` : "",
+          };
+          fillFormFromDraft();
+          showToast("Nhập mật khẩu và thông tin rồi bấm Lưu để tạo hồ sơ mới.");
+          $("set-password").focus();
+        };
+        $("set-profile-del").onclick = async () => {
+          if (!draft?.hash) return;
+          if (!window.confirm(`Xoá hồ sơ "${draft.recipient || "Không tên"}"?`)) return;
+          try {
+            const res = await api("DELETE", `./api/profiles?hash=${encodeURIComponent(draft.hash)}`);
+            profileSummaries = res.profiles || [];
+            if (currentProfileHash === draft.hash) {
+              currentProfileHash = "";
+              clearUnlockSession();
+            }
+            if (profileSummaries[0]) await loadProfileIntoDraft(profileSummaries[0].hash);
+            showToast("Đã xoá hồ sơ.");
+          } catch (err) {
+            showToast(err.message, true);
+          }
+        };
         $("set-cancel").onclick = close;
         $("set-save").onclick = save;
         panel.addEventListener("click", (e) => {
@@ -969,13 +3283,22 @@
           if (e.key === "Escape" && panel.classList.contains("open")) close();
         });
 
-        $("set-leaf").addEventListener("input", (e) => applyLeafColor(e.target.value));
+        $("set-leaf").addEventListener("input", (e) => {
+          if (draft) draft.leafColor = e.target.value;
+          if (treeInitialized) applyLeafColor(e.target.value);
+        });
         $("set-leaf-reset").onclick = () => {
           $("set-leaf").value = DEFAULT_SETTINGS.leafColor;
-          applyLeafColor(DEFAULT_SETTINGS.leafColor);
+          if (draft) draft.leafColor = DEFAULT_SETTINGS.leafColor;
+          if (treeInitialized) applyLeafColor(DEFAULT_SETTINGS.leafColor);
         };
 
         $("set-photo-add").onclick = () => $("set-photo-input").click();
+        $("set-photo-pick").onclick = () => {
+          const picker = $("set-photo-picker");
+          picker.hidden = !picker.hidden;
+          if (!picker.hidden) renderPhotoPicker();
+        };
         $("set-photo-input").addEventListener("change", (e) => {
           for (const f of e.target.files || []) {
             if (!f.type.startsWith("image/")) continue;
@@ -1003,6 +3326,7 @@
         text: SETTINGS.wish,
         signature: SETTINGS.signature,
         index: 0,
+        charSpans: [],
         element: null,
         signatureElement: null,
         lastTime: 0,
@@ -1131,8 +3455,12 @@
         }
       `;
 
-      async function init() {
-        await loadConfig();
+      async function startTreeExperience() {
+        const loader = document.getElementById("loader");
+        if (loader) {
+          loader.classList.remove("boot-hidden");
+          loader.style.opacity = "1";
+        }
         initThree();
 
         setBackground("GREEN");
@@ -1174,8 +3502,11 @@
 
         setupPostProcessing();
         setupEvents();
-        setupAudio();
-        setupSettings();
+        if (!audioInitialized) {
+          setupAudio();
+          audioInitialized = true;
+        }
+        initGestureGuide();
         applyTextSettings();
         domTypewriter.element = document.getElementById("wish-text");
         domTypewriter.signatureElement =
@@ -1187,9 +3518,10 @@
         );
         await Promise.race([aiPromise, timeoutPromise]);
 
-        const loader = document.getElementById("loader");
-        loader.style.opacity = 0;
-        setTimeout(() => loader.remove(), 800);
+        if (loader) {
+          loader.style.opacity = 0;
+          setTimeout(() => loader.classList.add("boot-hidden"), 800);
+        }
 
         animate();
       }
@@ -2144,7 +4476,7 @@
       }
 
       // ==========================================
-      function addPhotoToScene(texture) {
+      function addPhotoToScene(texture, order = null) {
         // Polaroid size
         const w = 1.9;
         const h = 2.4;
@@ -2184,7 +4516,14 @@
         group.scale.set(s, s, s);
 
         photoMeshGroup.add(group);
-        particleSystem.push(new Particle(group, "PHOTO"));
+        const particle = new Particle(group, "PHOTO");
+        if (order !== null) {
+          particle.photoOrder = order;
+          if (order >= nextPhotoOrder) nextPhotoOrder = order + 1;
+        } else {
+          particle.photoOrder = nextPhotoOrder++;
+        }
+        particleSystem.push(particle);
       }
 
       function loadTextureFromBlobURL(url) {
@@ -2286,7 +4625,7 @@
       function createDefaultPhotos() {
         const loader = new THREE.TextureLoader();
 
-        DEFAULT_RESOURCES.photos.forEach((url) => {
+        DEFAULT_RESOURCES.photos.forEach((url, index) => {
           const isGif = url.toLowerCase().endsWith(".gif");
           if (isGif) {
             fetch(url)
@@ -2296,7 +4635,7 @@
               })
               .then((buffer) => {
                 const tex = loadGifTextureFromArrayBuffer(buffer);
-                addPhotoToScene(tex);
+                addPhotoToScene(tex, index);
               })
               .catch((err) =>
                 console.warn("Default GIF load failed:", url, err)
@@ -2306,7 +4645,7 @@
               t.colorSpace = THREE.SRGBColorSpace;
               t.minFilter = THREE.LinearFilter;
               t.magFilter = THREE.LinearFilter;
-              addPhotoToScene(t);
+              addPhotoToScene(t, index);
             });
           }
         });
@@ -2605,7 +4944,22 @@
       // ==========================================
       // MediaPipe
       // ==========================================
+      let mediaPipeLoading = false;
+      let predictLoopStarted = false;
+
       async function initMediaPipe() {
+        if (mediaPipeLoading) return;
+        mediaPipeLoading = true;
+        const wrapper = document.getElementById("webcam-wrapper");
+        const retryBtn = document.getElementById("cam-retry-btn");
+        if (retryBtn && !retryBtn.dataset.bound) {
+          retryBtn.dataset.bound = "1";
+          retryBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            initMediaPipe();
+          });
+        }
+
         try {
           video = document.getElementById("webcam");
           webcamCanvas = document.getElementById("webcam-preview");
@@ -2613,35 +4967,82 @@
           webcamCanvas.width = 160;
           webcamCanvas.height = 120;
 
-          const vision = await FilesetResolver.forVisionTasks(
-            "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/wasm"
-          );
-          handLandmarker = await HandLandmarker.createFromOptions(vision, {
-            baseOptions: {
-              modelAssetPath:
-                "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
-              delegate: "GPU",
-            },
-            runningMode: "VIDEO",
-            numHands: 1, // ✅ keep 1 hand (as your current design)
-          });
-
-          if (navigator.mediaDevices?.getUserMedia) {
-            const stream = await navigator.mediaDevices.getUserMedia({
-              video: {
-                width: { ideal: 1280 },
-                height: { ideal: 720 },
-                frameRate: { ideal: 30, max: 30 },
-              },
-              audio: false,
-            });
-            video.srcObject = stream;
-            video.addEventListener("loadeddata", predictWebcam);
+          if (wrapper) {
+            wrapper.style.display = "flex";
+            wrapper.classList.remove("cam-retry");
           }
+
+          // Mở camera song song với tải MediaPipe (giữ nguyên user gesture & có fallback)
+          const streamPromise = (async () => {
+            if (!navigator.mediaDevices?.getUserMedia) {
+              throw new Error("Trình duyệt không hỗ trợ camera");
+            }
+            try {
+              return await navigator.mediaDevices.getUserMedia({
+                video: {
+                  width: { ideal: 1280 },
+                  height: { ideal: 720 },
+                  frameRate: { ideal: 30, max: 30 },
+                },
+                audio: false,
+              });
+            } catch {
+              return await navigator.mediaDevices.getUserMedia({
+                video: true,
+                audio: false,
+              });
+            }
+          })();
+
+          const landmarkerPromise = (async () => {
+            if (handLandmarker) return handLandmarker;
+            const vision = await FilesetResolver.forVisionTasks(
+              "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/wasm"
+            );
+            const modelAssetPath =
+              "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
+            try {
+              return await HandLandmarker.createFromOptions(vision, {
+                baseOptions: { modelAssetPath, delegate: "GPU" },
+                runningMode: "VIDEO",
+                numHands: 1,
+              });
+            } catch (gpuErr) {
+              console.warn("MediaPipe GPU delegate failed, falling back to CPU:", gpuErr);
+              return await HandLandmarker.createFromOptions(vision, {
+                baseOptions: { modelAssetPath, delegate: "CPU" },
+                runningMode: "VIDEO",
+                numHands: 1,
+              });
+            }
+          })();
+
+          const [stream, lm] = await Promise.all([streamPromise, landmarkerPromise]);
+          handLandmarker = lm;
+
+          video.muted = true;
+          video.playsInline = true;
+          video.srcObject = stream;
+          await video.play().catch(() => {});
+
+          const startPredict = () => {
+            if (predictLoopStarted) return;
+            predictLoopStarted = true;
+            predictWebcam();
+          };
+          if (video.readyState >= 2) startPredict();
+          else video.addEventListener("loadeddata", startPredict, { once: true });
         } catch (err) {
           console.warn("MediaPipe Init Failed:", err);
-          const wrapper = document.getElementById("webcam-wrapper");
-          if (wrapper) wrapper.style.display = "none";
+          if (wrapper) {
+            wrapper.style.display = "flex";
+            wrapper.classList.add("cam-retry");
+          }
+          if (retryBtn) {
+            retryBtn.title = err?.message || "Không mở được camera. Bấm để thử lại.";
+          }
+        } finally {
+          mediaPipeLoading = false;
         }
       }
 
@@ -2732,11 +5133,21 @@
           const ringCurled = ringTip.y > ringPip.y - 0.02;
           const pinkyCurled = pinkyTip.y > pinkyPip.y - 0.02;
 
-          const isVictory =
-            indexExtended && middleExtended && ringCurled && pinkyCurled;
+          const victorySpread = Math.hypot(
+            indexTip.x - middleTip.x,
+            indexTip.y - middleTip.y
+          );
 
           const isOpen =
             indexExtended && middleExtended && ringExtended && pinkyExtended;
+
+          const isVictory =
+            !isOpen &&
+            indexTip.y < indexPip.y - 0.02 &&
+            middleTip.y < middlePip.y - 0.02 &&
+            ringTip.y > ringPip.y + 0.015 &&
+            pinkyTip.y > pinkyPip.y + 0.015 &&
+            victorySpread > 0.045;
 
           const isFist =
             !indexExtended &&
@@ -2755,7 +5166,13 @@
               foliageSystem.material.uniforms.uScatter.value;
           }
 
+          const PINCH_ENTER = 0.1;
+          const PINCH_EXIT = 0.135;
+          const FOCUS_COOLDOWN_MS = 250;
+          const VICTORY_HOLD_MS = 500;
+
           if (STATE.isEndingLocked) {
+            STATE.victoryStart = 0;
             // ✅ In ending: wait one-finger hold to morph
             if (!STATE.nickMorphTriggered) {
               if (isOneFinger) {
@@ -2769,6 +5186,7 @@
               }
             }
           } else if (STATE.isFestiveLocked) {
+            STATE.victoryStart = 0;
             if (isFist) {
               STATE.isEndingLocked = true;
             }
@@ -2778,24 +5196,43 @@
               STATE.mode === "TREE" &&
               currentScatterValue < 0.1
             ) {
-              STATE.mode = "FESTIVE";
-              STATE.isFestiveLocked = true;
-              setBackground("BLUE");
-            } else if (pinchDist < 0.1) {
-              if (STATE.mode !== "FOCUS") {
-                STATE.prevMode = STATE.mode;
-                STATE.mode = "FOCUS";
-                const photos = particleSystem.filter((p) => p.type === "PHOTO");
-                if (photos.length)
-                  STATE.focusTarget =
-                    photos[Math.floor(Math.random() * photos.length)].mesh;
+              if (!STATE.victoryStart)
+                STATE.victoryStart = performance.now();
+              if (performance.now() - STATE.victoryStart >= VICTORY_HOLD_MS) {
+                STATE.mode = "FESTIVE";
+                STATE.isFestiveLocked = true;
+                STATE.victoryStart = 0;
+                setBackground("BLUE");
               }
-            } else if (isOpen) {
-              STATE.mode = "SCATTER";
-              STATE.focusTarget = null;
             } else {
+              STATE.victoryStart = 0;
               if (STATE.mode === "FOCUS") {
-                STATE.mode = STATE.prevMode || "TREE";
+                if (isOpen) {
+                  STATE.mode = "SCATTER";
+                  STATE.focusTarget = null;
+                } else if (isFist) {
+                  STATE.mode = "TREE";
+                  STATE.focusTarget = null;
+                } else if (pinchDist > PINCH_EXIT) {
+                  STATE.mode = STATE.prevMode || "TREE";
+                  STATE.focusTarget = null;
+                }
+              } else if (pinchDist < PINCH_ENTER && !isFist) {
+                const now = performance.now();
+                if (now - STATE.lastFocusTime >= FOCUS_COOLDOWN_MS) {
+                  STATE.lastFocusTime = now;
+                  STATE.prevMode = STATE.mode;
+                  STATE.mode = "FOCUS";
+                  const photos = particleSystem
+                    .filter((p) => p.type === "PHOTO")
+                    .sort((a, b) => (a.photoOrder ?? 0) - (b.photoOrder ?? 0));
+                  if (photos.length) {
+                    STATE.focusIndex = (STATE.focusIndex + 1) % photos.length;
+                    STATE.focusTarget = photos[STATE.focusIndex].mesh;
+                  }
+                }
+              } else if (isOpen) {
+                STATE.mode = "SCATTER";
                 STATE.focusTarget = null;
               } else {
                 STATE.mode = "TREE";
@@ -2804,7 +5241,11 @@
           }
         } else {
           STATE.hand.detected = false;
-          if (!STATE.isFestiveLocked) STATE.mode = "TREE";
+          STATE.victoryStart = 0;
+          if (!STATE.isFestiveLocked && !STATE.remoteOverride) {
+            STATE.mode = "TREE";
+            STATE.focusTarget = null;
+          }
         }
       }
 
@@ -2826,17 +5267,223 @@
         // Nick & Judy đã depthTest=false + renderOrder=999 nên sẽ không bị đồ vàng che.
       }
 
+      const HOLLY_SVG = `<svg class="gesture-holly" aria-hidden="true" viewBox="0 0 32 20"><path d="M16 12 C11 4, 4 5, 2 11 C7 14, 12 14, 16 12 Z" fill="#163a2d"/><path d="M16 12 C21 4, 28 5, 30 11 C25 14, 20 14, 16 12 Z" fill="#235742"/><circle cx="16" cy="9.5" r="2.6" fill="#9e1f2d"/><circle cx="13.8" cy="12.5" r="2.1" fill="#9e1f2d"/><circle cx="18.2" cy="12.5" r="2.1" fill="#7d1621"/></svg>`;
+      const STAR_SVG = `<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="#b08230"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>`;
+
+      const GESTURE_ICONS = {
+        move: `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13V9a1 1 0 0 1 2 0v3"/><path d="M12 12V8.2a1 1 0 0 1 2 0V12"/><path d="M14 12V9.5a1 1 0 0 1 2 0v4.3a4 4 0 0 1-4 4h-.8a4 4 0 0 1-3-1.4L6.8 14.5a1 1 0 0 1 1.5-1.3l1.7 1.4"/><path d="M5.5 7.5 3 10l2.5 2.5"/><path d="M18.5 7.5 21 10l-2.5 2.5"/></svg>`,
+        open: `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 13V6.8a1.1 1.1 0 0 1 2.2 0V12"/><path d="M10.7 12V5.4a1.1 1.1 0 0 1 2.2 0V12"/><path d="M12.9 12V6.4a1.1 1.1 0 0 1 2.2 0V13"/><path d="M15.1 13V8.8a1.1 1.1 0 0 1 2.2 0v5.7a5 5 0 0 1-5 5h-1.1a5 5 0 0 1-3.7-1.7L5.1 15a1.2 1.2 0 0 1 1.7-1.6l1.7 1.5"/><path d="M12 2.2v1.2M6.2 4.2l.9.9M17.8 4.2l-.9.9"/></svg>`,
+        pinch: `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11.5" cy="6.2" r="1.4" fill="currentColor" stroke="none"/><path d="M10.6 7.4C8.4 8.7 7.2 11 7.6 13.7"/><path d="M12.6 7.4c2.1 1.5 2.8 4 2.1 6.8"/><path d="M7.6 13.7c.2 3.2 2.2 5.8 5.2 5.8h1.5a4.2 4.2 0 0 0 4.2-4.2V12a1.3 1.3 0 0 0-2.6 0v2.1"/><path d="M14.7 14.2a1.2 1.2 0 0 1 2.4 0"/><path d="M6.4 4.2l1.6 1.1M16.6 4.2 15 5.3"/></svg>`,
+        victory: `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.6 12.6 7.4 4.6a1.25 1.25 0 0 1 2.4-.7l2 7.2"/><path d="M12.2 11.4 14.4 3.9a1.25 1.25 0 0 1 2.4.7l-2.3 8"/><path d="M7.6 14.2a1.5 1.5 0 0 1 2.7-.8l1.2 1.2"/><path d="M14.5 12.6a1.5 1.5 0 0 1 2.9.6v2.1a5 5 0 0 1-5 5h-.9a4.5 4.5 0 0 1-4.5-4.5v-1.2"/></svg>`,
+        fist: `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="8.5" width="12" height="10.5" rx="4.2"/><path d="M9 8.5V7a1.5 1.5 0 0 1 3 0v1.5"/><path d="M12 8.5V7a1.5 1.5 0 0 1 3 0v1.5"/><path d="M6.3 12.6h6.4a1.6 1.6 0 0 1 0 3.2H9.2"/><path d="M15 8.5v2.2"/></svg>`,
+        one: `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.7 12.5V4.4a1.3 1.3 0 0 1 2.6 0v8.1"/><path d="M8 14.2a1.4 1.4 0 0 1 2.7-.4"/><path d="M13.3 11.8a1.4 1.4 0 0 1 2.8.3v1.1"/><path d="M16.1 12.6a1.3 1.3 0 0 1 2.6.3v2.5a5 5 0 0 1-5 5h-1.8a4.7 4.7 0 0 1-4.7-4.7v-1.4"/></svg>`,
+      };
+
+      const gestureGuideState = {
+        el: null,
+        collapsed: false,
+        lastKey: "",
+      };
+
+      function resetToTree() {
+        STATE.mode = "TREE";
+        STATE.prevMode = "TREE";
+        STATE.isFestiveLocked = false;
+        STATE.isEndingLocked = false;
+        STATE.nickMorphTriggered = false;
+        STATE.cableCarLaunched = false;
+        STATE.oneFingerStart = 0;
+        STATE.victoryStart = 0;
+        STATE.focusTarget = null;
+        STATE.focusIndex = -1;
+        STATE.remoteOverride = false;
+        setBackground("GREEN");
+        if (nickPoints) {
+          nickPoints.visible = false;
+        }
+        nickMorph.active = false;
+        nickMorph.progress = 0;
+        nickMorph.opacity = 0;
+        domTypewriter.active = false;
+        domTypewriter.prepared = false;
+        domTypewriter.index = 0;
+        domTypewriter.charSpans = [];
+        if (domTypewriter.element) domTypewriter.element.innerHTML = "";
+        if (domTypewriter.signatureElement) domTypewriter.signatureElement.style.opacity = 0;
+        updateGestureGuide(true);
+      }
+
+      function handleRemoteAction(action) {
+        if (!action) return;
+        if (action === "reset") {
+          resetToTree();
+          return;
+        }
+        if (action === "tree") {
+          STATE.remoteOverride = false;
+          STATE.mode = "TREE";
+          STATE.focusTarget = null;
+        } else if (action === "scatter") {
+          STATE.focusTarget = null;
+          if (STATE.mode === "SCATTER") {
+            STATE.mode = "TREE";
+            STATE.remoteOverride = false;
+          } else {
+            STATE.mode = "SCATTER";
+            STATE.remoteOverride = true;
+          }
+        } else if (action === "focus") {
+          STATE.remoteOverride = true;
+          STATE.prevMode = STATE.mode === "FOCUS" ? STATE.prevMode : STATE.mode;
+          STATE.mode = "FOCUS";
+          const photos = particleSystem
+            .filter((p) => p.type === "PHOTO")
+            .sort((a, b) => (a.photoOrder ?? 0) - (b.photoOrder ?? 0));
+          if (photos.length) {
+            STATE.focusIndex = (STATE.focusIndex + 1) % photos.length;
+            STATE.focusTarget = photos[STATE.focusIndex].mesh;
+          }
+        } else if (action === "festive") {
+          STATE.remoteOverride = true;
+          STATE.mode = "FESTIVE";
+          STATE.isFestiveLocked = true;
+          STATE.focusTarget = null;
+          setBackground("BLUE");
+        } else if (action === "ending") {
+          STATE.remoteOverride = true;
+          STATE.isFestiveLocked = true;
+          STATE.isEndingLocked = true;
+        } else if (action === "nick") {
+          STATE.remoteOverride = true;
+          STATE.isFestiveLocked = true;
+          STATE.isEndingLocked = true;
+          triggerNickMorph();
+        }
+        updateGestureGuide(true);
+      }
+
+      function initGestureGuide() {
+        const el = document.getElementById("gesture-guide");
+        if (!el) return;
+        gestureGuideState.el = el;
+        el.addEventListener("click", (e) => {
+          const toggleBtn = e.target.closest(".gesture-toggle-btn");
+          if (toggleBtn) {
+            gestureGuideState.collapsed = !gestureGuideState.collapsed;
+            updateGestureGuide(true);
+            return;
+          }
+          const remoteBtn = e.target.closest("[data-remote]");
+          if (remoteBtn) {
+            handleRemoteAction(remoteBtn.dataset.remote);
+          }
+        });
+        updateGestureGuide(true);
+      }
+
+      function updateGestureGuide(force = false) {
+        const el = gestureGuideState.el;
+        if (!el) return;
+
+        let stage = "TREE";
+        if (STATE.nickMorphTriggered) stage = "DONE";
+        else if (STATE.isEndingLocked) stage = "ENDING";
+        else if (STATE.isFestiveLocked) stage = "FESTIVE";
+
+        const key = `${stage}|${STATE.mode}|${gestureGuideState.collapsed ? 1 : 0}`;
+        if (!force && key === gestureGuideState.lastKey) return;
+        gestureGuideState.lastKey = key;
+
+        el.classList.toggle("collapsed", gestureGuideState.collapsed);
+        el.classList.toggle("is-done", stage === "DONE");
+
+        let title = "";
+        let bodyHtml = "";
+        if (stage === "TREE") {
+          title = "Bước 1/3 · Cây thông";
+          const items = [
+            {
+              action: "scatter",
+              icon: GESTURE_ICONS.open,
+              name: "Xòe tay",
+              desc: "Bung ảnh",
+              cls: STATE.mode === "SCATTER" ? "active" : "",
+            },
+            {
+              action: "focus",
+              icon: GESTURE_ICONS.pinch,
+              name: "Chụm ngón",
+              desc: "Xem ảnh",
+              cls: STATE.mode === "FOCUS" ? "active" : "",
+            },
+            {
+              action: "tree",
+              icon: GESTURE_ICONS.fist,
+              name: "Nắm tay",
+              desc: "Thu cây",
+              cls: STATE.mode === "TREE" ? "active" : "",
+            },
+            {
+              action: "festive",
+              icon: GESTURE_ICONS.victory,
+              name: "Giơ chữ V",
+              desc: "Sang Lễ hội",
+              cls: "next-step",
+            },
+          ];
+          bodyHtml = items
+            .map(
+              (it) =>
+                `<button type="button" class="gesture-item ${it.cls}" data-remote="${it.action}"><span class="g-medal">${it.icon}</span><span class="g-text"><span class="g-name">${it.name}</span><span class="g-desc">${it.desc}</span></span></button>`
+            )
+            .join("");
+        } else if (stage === "FESTIVE") {
+          title = "Bước 2/3 · Đêm lễ hội";
+          bodyHtml = `<button type="button" class="gesture-item next-step" data-remote="ending"><span class="g-medal">${GESTURE_ICONS.fist}</span><span class="g-text"><span class="g-name">Nắm tay</span><span class="g-desc">Mở lời chúc Giáng sinh</span></span></button><button type="button" class="gesture-reset-btn" data-remote="reset">↺ Về cây thông</button>`;
+        } else if (stage === "ENDING") {
+          title = "Bước 3/3 · Đoạn kết";
+          bodyHtml = `<button type="button" class="gesture-item next-step" data-remote="nick"><span class="g-medal">${GESTURE_ICONS.one}</span><span class="g-text"><span class="g-name">Giơ 1 ngón trỏ</span><span class="g-desc">Hiện hình bí mật</span></span></button><button type="button" class="gesture-reset-btn" data-remote="reset">↺ Về cây thông</button>`;
+        } else {
+          title = "Hoàn tất mùa lễ";
+          bodyHtml = `<div class="gesture-done-msg">${STAR_SVG}<span>Chúc bạn mùa Giáng sinh an lành</span></div><button type="button" class="gesture-reset-btn" data-remote="reset">↺ Chơi lại từ đầu</button>`;
+        }
+
+        const btnLabel = gestureGuideState.collapsed
+          ? "Mở thiệp"
+          : `<svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg>`;
+
+        el.innerHTML = `<div class="gesture-header"><div class="gesture-title-group">${HOLLY_SVG}<span class="gesture-script">Christmas Guide</span><span class="gesture-dot" aria-hidden="true"></span><span class="gesture-stage">${title}</span><span class="gesture-tip">Mở camera hoặc bấm chọn</span></div><button type="button" class="gesture-toggle-btn" aria-label="${
+          gestureGuideState.collapsed ? "Mở hướng dẫn cử chỉ" : "Thu gọn hướng dẫn cử chỉ"
+        }">${btnLabel}</button></div><div class="gesture-list">${bodyHtml}</div>`;
+      }
+
       function updateDOMTypewriter() {
         if (!domTypewriter.active) return;
 
         if (!domTypewriter.prepared) {
           domTypewriter.element.innerHTML = "";
-          for (let i = 0; i < domTypewriter.text.length; i++) {
-            const char = domTypewriter.text.charAt(i);
-            const span = document.createElement("span");
-            span.textContent = char;
-            span.className = "char-hidden";
-            domTypewriter.element.appendChild(span);
+          domTypewriter.charSpans = [];
+          const parts = domTypewriter.text.split(/(\s+)/);
+          for (const part of parts) {
+            if (!part) continue;
+            if (/^\s+$/.test(part)) {
+              const spaceSpan = document.createElement("span");
+              spaceSpan.textContent = " ";
+              spaceSpan.className = "char-hidden wish-space";
+              domTypewriter.element.appendChild(spaceSpan);
+              domTypewriter.charSpans.push(spaceSpan);
+            } else {
+              const wordWrap = document.createElement("span");
+              wordWrap.className = "wish-word";
+              for (const char of part) {
+                const charSpan = document.createElement("span");
+                charSpan.textContent = char;
+                charSpan.className = "char-hidden";
+                wordWrap.appendChild(charSpan);
+                domTypewriter.charSpans.push(charSpan);
+              }
+              domTypewriter.element.appendChild(wordWrap);
+            }
           }
           domTypewriter.prepared = true;
           domTypewriter.lastTime = Date.now();
@@ -2846,11 +5493,12 @@
         const now = Date.now();
         if (now - domTypewriter.lastTime > domTypewriter.interval) {
           domTypewriter.lastTime = now;
-          const spans = domTypewriter.element.children;
+          const spans = domTypewriter.charSpans;
 
           if (domTypewriter.index < spans.length) {
             const span = spans[domTypewriter.index];
-            span.className = "char-particle-effect";
+            span.classList.remove("char-hidden");
+            span.classList.add("char-particle-effect");
             domTypewriter.index++;
           } else {
             if (
@@ -3014,6 +5662,7 @@
         }
 
         updateModelParticles(dt);
+        updateGestureGuide();
 
         if (nickMorph.active && nickPoints) {
           nickMorph.progress = Math.min(1, nickMorph.progress + dt * 0.75);
@@ -3026,7 +5675,18 @@
         composer.render();
       }
 
-      init();
+      async function boot() {
+        await checkServerStatus();
+        setupSettings();
+        setupContributeModal();
+        setupLoginGate();
+        const saved = readUnlockSession();
+        if (saved && restoreSessionFn) {
+          await restoreSessionFn(saved);
+        }
+      }
+
+      boot();
     </script>
   </body>
 </html>

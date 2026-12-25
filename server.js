@@ -6,16 +6,21 @@
 import http from "node:http";
 import fs from "node:fs/promises";
 import path from "node:path";
+import crypto from "node:crypto";
 import { exec } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const CONFIG_FILE = path.join(ROOT, "config.json");
+const PROFILES_DIR = path.join(ROOT, "profiles");
+const PASSWORDS_FILE = path.join(PROFILES_DIR, ".passwords.json");
 const PHOTO_DIR = path.join(ROOT, "assets", "photos");
 const MUSIC_DIR = path.join(ROOT, "assets", "music");
 const HOST = "127.0.0.1";
 const START_PORT = Number(process.env.PORT) || 3000;
 const MAX_UPLOAD = 60 * 1024 * 1024; // 60 MB
+const DEFAULT_SEED_PASSWORD = "2512";
+const ADMIN_SETTINGS_PASSWORD = "1104";
 
 const PHOTO_EXT = [".jpg", ".jpeg", ".png", ".webp", ".gif"];
 const MUSIC_EXT = [".mp3", ".m4a", ".ogg", ".wav", ".aac"];
@@ -93,6 +98,202 @@ function isHexColor(v) {
   return typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v);
 }
 
+function normalizePassword(raw) {
+  return String(raw || "").trim().toLowerCase();
+}
+
+function hashPassword(raw) {
+  return crypto.createHash("sha256").update(normalizePassword(raw), "utf8").digest("hex");
+}
+
+const ADMIN_SETTINGS_HASH = hashPassword(ADMIN_SETTINGS_PASSWORD);
+const adminTokens = new Set();
+
+function issueAdminToken() {
+  const token = crypto.randomBytes(24).toString("hex");
+  adminTokens.add(token);
+  return token;
+}
+
+function isAdminReq(req) {
+  const token = req.headers["x-admin-token"];
+  return typeof token === "string" && adminTokens.has(token);
+}
+
+function isNumericPassword(raw) {
+  return /^\d+$/.test(normalizePassword(raw));
+}
+
+function isValidHash(h) {
+  return typeof h === "string" && /^[0-9a-f]{64}$/.test(h);
+}
+
+function profilePath(hash) {
+  if (!isValidHash(hash)) return null;
+  const full = path.resolve(PROFILES_DIR, `${hash}.json`);
+  return full.startsWith(PROFILES_DIR + path.sep) ? full : null;
+}
+
+async function readPasswordMap() {
+  try {
+    const raw = JSON.parse(await fs.readFile(PASSWORDS_FILE, "utf8"));
+    return raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+  } catch {
+    return {};
+  }
+}
+
+async function writePasswordMap(map) {
+  await fs.mkdir(PROFILES_DIR, { recursive: true });
+  await fs.writeFile(PASSWORDS_FILE, JSON.stringify(map, null, 2) + "\n", "utf8");
+}
+
+async function recordPassword(hash, rawPassword, oldHash = "") {
+  if (!isValidHash(hash)) return;
+  const map = await readPasswordMap();
+  if (oldHash && oldHash !== hash) delete map[oldHash];
+  const clean = normalizePassword(rawPassword);
+  if (clean) map[hash] = clean;
+  await writePasswordMap(map);
+}
+
+async function deletePasswordRecord(hash) {
+  const map = await readPasswordMap();
+  if (hash in map) {
+    delete map[hash];
+    await writePasswordMap(map);
+  }
+}
+
+function sanitizeProfile(saved, onDiskPhotos, songs) {
+  const cfg = { ...DEFAULT_CONFIG };
+  for (const k of ["recipient", "wish", "signature"])
+    if (typeof saved[k] === "string") cfg[k] = saved[k].slice(0, 500);
+  if (isHexColor(saved.leafColor)) cfg.leafColor = saved.leafColor;
+
+  if (Array.isArray(saved.photos)) {
+    const seen = new Set();
+    const list = [];
+    for (const p of saved.photos) {
+      const n = path.basename(String(p));
+      if (onDiskPhotos.includes(n) && !seen.has(n)) {
+        seen.add(n);
+        list.push(`assets/photos/${n}`);
+      }
+    }
+    cfg.photos = list;
+  } else {
+    cfg.photos = [];
+  }
+
+  if (typeof saved.music === "string") {
+    if (saved.music === "") cfg.music = "";
+    else {
+      const m = path.basename(saved.music);
+      cfg.music = songs.includes(m) ? `assets/music/${m}` : (songs[0] ? `assets/music/${songs[0]}` : "");
+    }
+  } else {
+    cfg.music = songs[0] ? `assets/music/${songs[0]}` : "";
+  }
+  return cfg;
+}
+
+async function listProfileHashes() {
+  await fs.mkdir(PROFILES_DIR, { recursive: true });
+  const names = await fs.readdir(PROFILES_DIR);
+  return names
+    .filter((n) => /^[0-9a-f]{64}\.json$/.test(n))
+    .map((n) => n.slice(0, -5));
+}
+
+async function ensureSeedProfile() {
+  const hashes = await listProfileHashes();
+  const seedHash = hashPassword(DEFAULT_SEED_PASSWORD);
+  if (hashes.length > 0) {
+    if (hashes.includes(seedHash)) {
+      const map = await readPasswordMap();
+      if (!map[seedHash]) await recordPassword(seedHash, DEFAULT_SEED_PASSWORD);
+    }
+    return;
+  }
+  const { cfg } = await readConfig();
+  await writeProfile(seedHash, cfg);
+  await recordPassword(seedHash, DEFAULT_SEED_PASSWORD);
+  console.log(`+ Đã khởi tạo hồ sơ mặc định (mật khẩu: ${DEFAULT_SEED_PASSWORD})`);
+}
+
+async function readProfile(hash) {
+  const full = profilePath(hash);
+  if (!full) return null;
+  let saved;
+  try {
+    saved = JSON.parse(await fs.readFile(full, "utf8"));
+  } catch {
+    return null;
+  }
+  const onDiskPhotos = await listFiles(PHOTO_DIR, PHOTO_EXT);
+  const songs = await listFiles(MUSIC_DIR, MUSIC_EXT);
+  const profile = sanitizeProfile(saved, onDiskPhotos, songs);
+  return {
+    profile,
+    songs,
+    allPhotos: onDiskPhotos.map((n) => `assets/photos/${n}`),
+  };
+}
+
+async function writeProfile(hash, cfg) {
+  const full = profilePath(hash);
+  if (!full) throw new Error("Hash không hợp lệ");
+  await fs.mkdir(PROFILES_DIR, { recursive: true });
+  const clean = {
+    recipient: cfg.recipient,
+    wish: cfg.wish,
+    signature: cfg.signature,
+    leafColor: cfg.leafColor,
+    music: cfg.music,
+    photos: cfg.photos,
+  };
+  await fs.writeFile(full, JSON.stringify(clean, null, 2) + "\n", "utf8");
+}
+
+async function listProfiles(includePasswords = false) {
+  const hashes = await listProfileHashes();
+  const onDiskPhotos = await listFiles(PHOTO_DIR, PHOTO_EXT);
+  const songs = await listFiles(MUSIC_DIR, MUSIC_EXT);
+  const pwMap = includePasswords ? await readPasswordMap() : null;
+  const items = [];
+  for (const hash of hashes) {
+    try {
+      const saved = JSON.parse(await fs.readFile(path.join(PROFILES_DIR, `${hash}.json`), "utf8"));
+      const p = sanitizeProfile(saved, onDiskPhotos, songs);
+      const item = {
+        hash,
+        recipient: p.recipient,
+        leafColor: p.leafColor,
+        photoCount: p.photos.length,
+        music: p.music,
+      };
+      if (includePasswords) item.password = pwMap[hash] || "";
+      items.push(item);
+    } catch {}
+  }
+  items.sort((a, b) => a.recipient.localeCompare(b.recipient, undefined, { numeric: true }));
+  return items;
+}
+
+async function isPhotoUsedByAnyProfile(basename) {
+  const hashes = await listProfileHashes();
+  for (const hash of hashes) {
+    try {
+      const saved = JSON.parse(await fs.readFile(path.join(PROFILES_DIR, `${hash}.json`), "utf8"));
+      if (Array.isArray(saved.photos) && saved.photos.some((p) => path.basename(String(p)) === basename)) {
+        return true;
+      }
+    } catch {}
+  }
+  return false;
+}
+
 async function readConfig() {
   let saved = {};
   try {
@@ -152,6 +353,207 @@ function sameOrigin(req) {
 async function handleApi(req, res, url) {
   if (req.method !== "GET" && !sameOrigin(req)) return send(res, 403, { error: "Forbidden" });
 
+  if (url.pathname === "/api/status" && req.method === "GET") {
+    await ensureSeedProfile();
+    const profiles = await listProfiles();
+    const songs = await listFiles(MUSIC_DIR, MUSIC_EXT);
+    return send(res, 200, {
+      editable: true,
+      profileCount: profiles.length,
+      songs,
+    });
+  }
+
+  if (url.pathname === "/api/unlock" && req.method === "POST") {
+    await ensureSeedProfile();
+    const body = JSON.parse((await readBody(req)).toString("utf8") || "{}");
+    const targetHash = isValidHash(body.hash)
+      ? body.hash
+      : (typeof body.password === "string" && isNumericPassword(body.password) ? hashPassword(body.password) : "");
+    if (!isValidHash(targetHash)) return send(res, 400, { error: "Mật khẩu chỉ gồm chữ số (0-9)" });
+    if (targetHash === ADMIN_SETTINGS_HASH) {
+      return send(res, 200, { admin: true, editable: true, adminToken: issueAdminToken() });
+    }
+    const found = await readProfile(targetHash);
+    if (!found) return send(res, 404, { error: "Mật khẩu chưa đúng" });
+    if (typeof body.password === "string" && isNumericPassword(body.password)) {
+      const map = await readPasswordMap();
+      if (!map[targetHash]) await recordPassword(targetHash, body.password);
+    }
+    const payload = {
+      ...found.profile,
+      hash: targetHash,
+      songs: found.songs,
+      editable: true,
+    };
+    if (isAdminReq(req)) {
+      payload.allPhotos = found.allPhotos;
+      payload.password = (await readPasswordMap())[hash] || "";
+    }
+    return send(res, 200, payload);
+  }
+
+  if (url.pathname === "/api/profiles/create" && req.method === "POST") {
+    await ensureSeedProfile();
+    const body = JSON.parse((await readBody(req)).toString("utf8") || "{}");
+    const passRaw = typeof body.password === "string" ? normalizePassword(body.password) : "";
+    if (!passRaw || !isNumericPassword(passRaw) || passRaw.length < 4 || passRaw.length > 20) {
+      return send(res, 400, { error: "Mật khẩu phải gồm 4–20 chữ số (0-9)" });
+    }
+    const targetHash = hashPassword(passRaw);
+    if (targetHash === ADMIN_SETTINGS_HASH) {
+      return send(res, 400, { error: "Mật khẩu 1104 dành riêng cho Quản trị" });
+    }
+    try {
+      await fs.access(profilePath(targetHash));
+      return send(res, 409, { error: "Mật khẩu này đã có người dùng, vui lòng chọn mật khẩu khác" });
+    } catch {}
+    const onDiskPhotos = await listFiles(PHOTO_DIR, PHOTO_EXT);
+    const songs = await listFiles(MUSIC_DIR, MUSIC_EXT);
+    const recipient = typeof body.recipient === "string" && body.recipient.trim() ? body.recipient.trim() : "You";
+    const wish = typeof body.wish === "string" && body.wish.trim() ? body.wish.trim() : DEFAULT_CONFIG.wish;
+    const signature = typeof body.signature === "string" && body.signature.trim() ? body.signature.trim() : DEFAULT_CONFIG.signature;
+    const leafColor = isHexColor(body.leafColor) ? body.leafColor : DEFAULT_CONFIG.leafColor;
+    const music = songs[0] ? `assets/music/${songs[0]}` : "";
+    const savedProfile = sanitizeProfile({ recipient, wish, signature, leafColor, music, photos: [] }, onDiskPhotos, songs);
+    await writeProfile(targetHash, savedProfile);
+    await recordPassword(targetHash, passRaw);
+    console.log(`+ Đã tạo hồ sơ mới: ${recipient} (${targetHash.slice(0, 8)}...)`);
+    return send(res, 201, {
+      ...savedProfile,
+      hash: targetHash,
+      songs,
+      editable: true,
+    });
+  }
+
+  const contributeMatch = /^\/api\/profiles\/([0-9a-f]{64})\/contribute-photo$/.exec(url.pathname);
+  if (contributeMatch && req.method === "POST") {
+    await ensureSeedProfile();
+    const hash = contributeMatch[1];
+    const found = await readProfile(hash);
+    if (!found) return send(res, 404, { error: "Không tìm thấy cây thông" });
+    const name = cleanName(url.searchParams.get("name"), PHOTO_EXT);
+    if (!name) return send(res, 400, { error: "Định dạng ảnh không hỗ trợ" });
+    const data = await readBody(req);
+    if (!data || data.length === 0) return send(res, 400, { error: "File ảnh rỗng" });
+    await fs.mkdir(PHOTO_DIR, { recursive: true });
+    const finalName = await uniqueName(PHOTO_DIR, name);
+    await fs.writeFile(path.join(PHOTO_DIR, finalName), data);
+    const relPath = `assets/photos/${finalName}`;
+    const updatedPhotos = [...found.profile.photos, relPath];
+    await writeProfile(hash, { ...found.profile, photos: updatedPhotos });
+    console.log(`+ Đã góp ảnh ${relPath} vào hồ sơ ${hash.slice(0, 8)}...`);
+    return send(res, 200, { path: relPath, photos: updatedPhotos });
+  }
+
+  if (url.pathname === "/api/profiles" && req.method === "GET") {
+    if (!isAdminReq(req)) return send(res, 403, { error: "Cần quyền Quản trị (1104)" });
+    await ensureSeedProfile();
+    const profiles = await listProfiles(true);
+    const songs = await listFiles(MUSIC_DIR, MUSIC_EXT);
+    const onDiskPhotos = await listFiles(PHOTO_DIR, PHOTO_EXT);
+    return send(res, 200, {
+      profiles,
+      songs,
+      allPhotos: onDiskPhotos.map((n) => `assets/photos/${n}`),
+      editable: true,
+    });
+  }
+
+  const profileMatch = /^\/api\/profiles\/([0-9a-f]{64})$/.exec(url.pathname);
+  if (profileMatch && req.method === "GET") {
+    await ensureSeedProfile();
+    const hash = profileMatch[1];
+    const found = await readProfile(hash);
+    if (!found) return send(res, 404, { error: "Không tìm thấy hồ sơ" });
+    const payload = {
+      ...found.profile,
+      hash,
+      songs: found.songs,
+      editable: true,
+    };
+    if (isAdminReq(req)) {
+      payload.allPhotos = found.allPhotos;
+      payload.password = (await readPasswordMap())[hash] || "";
+    }
+    return send(res, 200, payload);
+  }
+
+  if (url.pathname === "/api/profiles" && req.method === "POST") {
+    if (!isAdminReq(req)) return send(res, 403, { error: "Cần quyền Quản trị (1104)" });
+    await ensureSeedProfile();
+    const body = JSON.parse((await readBody(req)).toString("utf8") || "{}");
+    const oldHash = isValidHash(body.hash) ? body.hash : "";
+    const newPassRaw = typeof body.newPassword === "string" ? normalizePassword(body.newPassword) : "";
+    if (newPassRaw && !isNumericPassword(newPassRaw)) {
+      return send(res, 400, { error: "Mật khẩu chỉ được chứa chữ số (0-9)" });
+    }
+    if (newPassRaw && hashPassword(newPassRaw) === ADMIN_SETTINGS_HASH) {
+      return send(res, 400, { error: "Mật khẩu 1104 được dành riêng cho phần Cài đặt" });
+    }
+    const targetHash = newPassRaw ? hashPassword(newPassRaw) : oldHash;
+
+    if (!isValidHash(targetHash)) {
+      return send(res, 400, { error: "Vui lòng nhập mật khẩu cho hồ sơ mới" });
+    }
+
+    if (targetHash !== oldHash) {
+      try {
+        await fs.access(profilePath(targetHash));
+        return send(res, 409, { error: "Mật khẩu này đã được dùng cho một hồ sơ khác" });
+      } catch {}
+    }
+
+    const onDiskPhotos = await listFiles(PHOTO_DIR, PHOTO_EXT);
+    const songs = await listFiles(MUSIC_DIR, MUSIC_EXT);
+    const existing = oldHash ? (await readProfile(oldHash))?.profile : null;
+    const merged = {
+      ...(existing || DEFAULT_CONFIG),
+      recipient: typeof body.recipient === "string" ? body.recipient : (existing?.recipient ?? DEFAULT_CONFIG.recipient),
+      wish: typeof body.wish === "string" ? body.wish : (existing?.wish ?? DEFAULT_CONFIG.wish),
+      signature: typeof body.signature === "string" ? body.signature : (existing?.signature ?? DEFAULT_CONFIG.signature),
+      leafColor: isHexColor(body.leafColor) ? body.leafColor : (existing?.leafColor ?? DEFAULT_CONFIG.leafColor),
+      music: typeof body.music === "string" ? body.music : (existing?.music ?? ""),
+      photos: Array.isArray(body.photos) ? body.photos : (existing?.photos ?? []),
+    };
+    const savedProfile = sanitizeProfile(merged, onDiskPhotos, songs);
+    await writeProfile(targetHash, savedProfile);
+
+    if (oldHash && oldHash !== targetHash) {
+      await fs.rm(profilePath(oldHash), { force: true });
+    }
+    if (newPassRaw) {
+      await recordPassword(targetHash, newPassRaw, oldHash);
+    }
+    const pwMap = await readPasswordMap();
+
+    return send(res, 200, {
+      ...savedProfile,
+      hash: targetHash,
+      password: pwMap[targetHash] || "",
+      profiles: await listProfiles(true),
+      songs,
+      allPhotos: onDiskPhotos.map((n) => `assets/photos/${n}`),
+      editable: true,
+    });
+  }
+
+  if (url.pathname === "/api/profiles" && req.method === "DELETE") {
+    if (!isAdminReq(req)) return send(res, 403, { error: "Cần quyền Quản trị (1104)" });
+    await ensureSeedProfile();
+    const hash = url.searchParams.get("hash") || "";
+    const full = profilePath(hash);
+    if (!full) return send(res, 400, { error: "Mã hồ sơ không hợp lệ" });
+    const hashes = await listProfileHashes();
+    if (!hashes.includes(hash)) return send(res, 404, { error: "Không tìm thấy hồ sơ" });
+    if (hashes.length <= 1) return send(res, 400, { error: "Không thể xoá hồ sơ cuối cùng" });
+    await fs.rm(full, { force: true });
+    await deletePasswordRecord(hash);
+    console.log(`- Đã xoá profiles/${hash.slice(0, 8)}...json`);
+    return send(res, 200, { ok: true, profiles: await listProfiles(true) });
+  }
+
   if (url.pathname === "/api/config" && req.method === "GET") {
     const { cfg, songs } = await readConfig();
     await writeConfig(cfg);
@@ -159,6 +561,7 @@ async function handleApi(req, res, url) {
   }
 
   if (url.pathname === "/api/config" && req.method === "POST") {
+    if (!isAdminReq(req)) return send(res, 403, { error: "Cần quyền Quản trị (1104)" });
     const body = JSON.parse((await readBody(req)).toString("utf8") || "{}");
     const { cfg, songs } = await readConfig();
     for (const k of ["recipient", "wish", "signature"])
@@ -191,11 +594,16 @@ async function handleApi(req, res, url) {
       return send(res, 200, { path: `assets/${folder}/${finalName}` });
     }
     if (req.method === "DELETE") {
-      const full = insideDir(dir, path.basename(url.searchParams.get("name") || ""));
+      if (!isAdminReq(req)) return send(res, 403, { error: "Cần quyền Quản trị (1104)" });
+      const basename = path.basename(url.searchParams.get("name") || "");
+      const full = insideDir(dir, basename);
       if (!full || !exts.includes(path.extname(full).toLowerCase()))
         return send(res, 400, { error: "Tên file không hợp lệ" });
+      if (folder === "photos" && (await isPhotoUsedByAnyProfile(basename))) {
+        return send(res, 200, { ok: true, keptOnDisk: true });
+      }
       await fs.rm(full, { force: true });
-      console.log(`- Đã xoá assets/${folder}/${path.basename(full)}`);
+      console.log(`- Đã xoá assets/${folder}/${basename}`);
       return send(res, 200, { ok: true });
     }
   }
@@ -266,11 +674,12 @@ function listen(port) {
       process.exit(1);
     }
   });
-  server.listen(port, HOST, () => {
+  server.listen(port, HOST, async () => {
+    await ensureSeedProfile().catch((err) => console.error("Seed profile error:", err));
     const url = `http://localhost:${port}`;
     console.log("");
     console.log("  🎄 Cây thông đang chạy tại: " + url);
-    console.log("  Bấm nút ⚙ trên trang để đổi ảnh, nhạc, lời chúc.");
+    console.log("  Bấm nút ⚙ trên trang để quản lý mật khẩu, ảnh, nhạc, lời chúc.");
     console.log("  Đóng cửa sổ này (hoặc Ctrl+C) để tắt.");
     console.log("");
     openBrowser(url);
