@@ -5332,7 +5332,61 @@
         }
       }
 
+      const gestureFilter = {
+        pending: "NONE",
+        pendingSince: 0,
+        active: "NONE",
+        lastHandSeen: 0,
+        focusArmed: true,
+      };
+
+      function classifyHandGesture(lm) {
+        const wrist = lm[0];
+        const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+        const palmSize = Math.max(dist(wrist, lm[9]), 0.001);
+
+        const isExt = (tip, pip) =>
+          dist(wrist, lm[tip]) > dist(wrist, lm[pip]) + palmSize * 0.14;
+        const isCurled = (tip, pip) =>
+          dist(wrist, lm[tip]) < dist(wrist, lm[pip]) + palmSize * 0.04;
+
+        const indexExt = isExt(8, 6);
+        const middleExt = isExt(12, 10);
+        const ringExt = isExt(16, 14);
+        const pinkyExt = isExt(20, 18);
+
+        const indexCurled = isCurled(8, 6);
+        const middleCurled = isCurled(12, 10);
+        const ringCurled = isCurled(16, 14);
+        const pinkyCurled = isCurled(20, 18);
+
+        const victorySpread = dist(lm[8], lm[12]) / palmSize;
+
+        if (indexExt && middleExt && ringExt && pinkyExt) return "OPEN";
+        if (
+          indexExt &&
+          middleExt &&
+          ringCurled &&
+          pinkyCurled &&
+          victorySpread > 0.35
+        ) {
+          return "VICTORY";
+        }
+        if (indexExt && middleCurled && ringCurled && pinkyCurled) return "ONE";
+        if (indexCurled && middleCurled && ringCurled && pinkyCurled) {
+          return "FIST";
+        }
+        return "NONE";
+      }
+
       function processGestures(result) {
+        const now = performance.now();
+        const GESTURE_STABLE_MS = 160;
+        const NONE_STABLE_MS = 120;
+        const HAND_LOST_GRACE_MS = 600;
+        const FOCUS_COOLDOWN_MS = 900;
+        const VICTORY_HOLD_MS = 550;
+
         if (result.landmarks && result.landmarks.length > 0) {
           const audio = document.getElementById("bg-music");
           const iconSpan = document.querySelector("#music-toggle span");
@@ -5346,63 +5400,35 @@
               })
               .catch(() => {});
           }
-        }
-        if (result.landmarks && result.landmarks.length > 0) {
+
           STATE.hand.detected = true;
+          gestureFilter.lastHandSeen = now;
           const lm = result.landmarks[0];
           STATE.hand.x = (1 - lm[9].x - 0.5) * 2;
           STATE.hand.y = (lm[9].y - 0.5) * 2;
 
-          const thumbTip = lm[4];
-          const indexTip = lm[8];
-          const indexPip = lm[6];
-          const middleTip = lm[12];
-          const middlePip = lm[10];
-          const ringTip = lm[16];
-          const ringPip = lm[14];
-          const pinkyTip = lm[20];
-          const pinkyPip = lm[18];
+          // Debounce / stability filter
+          const raw = classifyHandGesture(lm);
+          if (raw !== gestureFilter.pending) {
+            gestureFilter.pending = raw;
+            gestureFilter.pendingSince = now;
+          } else {
+            const requiredMs = raw === "NONE" ? NONE_STABLE_MS : GESTURE_STABLE_MS;
+            if (now - gestureFilter.pendingSince >= requiredMs) {
+              gestureFilter.active = raw;
+            }
+          }
 
-          const pinchDist = Math.hypot(
-            thumbTip.x - indexTip.x,
-            thumbTip.y - indexTip.y
-          );
+          const g = gestureFilter.active;
+          const isOpen = g === "OPEN";
+          const isVictory = g === "VICTORY";
+          const isOneFinger = g === "ONE";
+          const isFist = g === "FIST";
 
-          const indexExtended = indexTip.y < indexPip.y;
-          const middleExtended = middleTip.y < middlePip.y;
-          const ringExtended = ringTip.y < ringPip.y;
-          const pinkyExtended = pinkyTip.y < pinkyPip.y;
-
-          const middleCurled = middleTip.y > middlePip.y - 0.02;
-          const ringCurled = ringTip.y > ringPip.y - 0.02;
-          const pinkyCurled = pinkyTip.y > pinkyPip.y - 0.02;
-
-          const victorySpread = Math.hypot(
-            indexTip.x - middleTip.x,
-            indexTip.y - middleTip.y
-          );
-
-          const isOpen =
-            indexExtended && middleExtended && ringExtended && pinkyExtended;
-
-          const isVictory =
-            !isOpen &&
-            indexTip.y < indexPip.y - 0.02 &&
-            middleTip.y < middlePip.y - 0.02 &&
-            ringTip.y > ringPip.y + 0.015 &&
-            pinkyTip.y > pinkyPip.y + 0.015 &&
-            victorySpread > 0.045;
-
-          const isFist =
-            !indexExtended &&
-            !middleExtended &&
-            !ringExtended &&
-            !pinkyExtended &&
-            pinchDist > 0.05;
-
-          // ✅ ONE FINGER (index) — trigger morph ONLY in ENDING
-          const isOneFinger =
-            indexExtended && middleCurled && ringCurled && pinkyCurled;
+          // Arm next photo focus only after leaving ONE gesture
+          if (!isOneFinger) {
+            gestureFilter.focusArmed = true;
+          }
 
           let currentScatterValue = 0;
           if (foliageSystem && foliageSystem.material.uniforms.uScatter) {
@@ -5410,19 +5436,13 @@
               foliageSystem.material.uniforms.uScatter.value;
           }
 
-          const PINCH_ENTER = 0.1;
-          const PINCH_EXIT = 0.135;
-          const FOCUS_COOLDOWN_MS = 250;
-          const VICTORY_HOLD_MS = 500;
-
           if (STATE.isEndingLocked) {
             STATE.victoryStart = 0;
             // ✅ In ending: wait one-finger hold to morph
             if (!STATE.nickMorphTriggered) {
               if (isOneFinger) {
-                if (!STATE.oneFingerStart)
-                  STATE.oneFingerStart = performance.now();
-                if (performance.now() - STATE.oneFingerStart > 250) {
+                if (!STATE.oneFingerStart) STATE.oneFingerStart = now;
+                if (now - STATE.oneFingerStart > 250) {
                   triggerNickMorph();
                 }
               } else {
@@ -5440,9 +5460,8 @@
               STATE.mode === "TREE" &&
               currentScatterValue < 0.1
             ) {
-              if (!STATE.victoryStart)
-                STATE.victoryStart = performance.now();
-              if (performance.now() - STATE.victoryStart >= VICTORY_HOLD_MS) {
+              if (!STATE.victoryStart) STATE.victoryStart = now;
+              if (now - STATE.victoryStart >= VICTORY_HOLD_MS) {
                 STATE.mode = "FESTIVE";
                 STATE.isFestiveLocked = true;
                 STATE.victoryStart = 0;
@@ -5450,22 +5469,11 @@
               }
             } else {
               STATE.victoryStart = 0;
-              if (STATE.mode === "FOCUS") {
-                if (isOpen) {
-                  STATE.mode = "SCATTER";
-                  STATE.focusTarget = null;
-                } else if (isFist) {
-                  STATE.mode = "TREE";
-                  STATE.focusTarget = null;
-                } else if (pinchDist > PINCH_EXIT) {
-                  STATE.mode = STATE.prevMode || "TREE";
-                  STATE.focusTarget = null;
-                }
-              } else if (pinchDist < PINCH_ENTER && !isFist) {
-                const now = performance.now();
+              if (isOneFinger && gestureFilter.focusArmed) {
                 if (now - STATE.lastFocusTime >= FOCUS_COOLDOWN_MS) {
+                  gestureFilter.focusArmed = false;
                   STATE.lastFocusTime = now;
-                  STATE.prevMode = STATE.mode;
+                  if (STATE.mode !== "FOCUS") STATE.prevMode = STATE.mode;
                   STATE.mode = "FOCUS";
                   const photos = particleSystem
                     .filter((p) => p.type === "PHOTO")
@@ -5478,17 +5486,24 @@
               } else if (isOpen) {
                 STATE.mode = "SCATTER";
                 STATE.focusTarget = null;
-              } else {
+              } else if (isFist) {
                 STATE.mode = "TREE";
+                STATE.focusTarget = null;
               }
             }
           }
         } else {
           STATE.hand.detected = false;
           STATE.victoryStart = 0;
-          if (!STATE.isFestiveLocked && !STATE.remoteOverride) {
-            STATE.mode = "TREE";
-            STATE.focusTarget = null;
+          STATE.oneFingerStart = 0;
+          if (now - gestureFilter.lastHandSeen >= HAND_LOST_GRACE_MS) {
+            gestureFilter.pending = "NONE";
+            gestureFilter.active = "NONE";
+            gestureFilter.focusArmed = true;
+            if (!STATE.isFestiveLocked && !STATE.remoteOverride) {
+              STATE.mode = "TREE";
+              STATE.focusTarget = null;
+            }
           }
         }
       }
@@ -5655,9 +5670,9 @@
             },
             {
               action: "focus",
-              icon: GESTURE_ICONS.pinch,
-              name: "Chụm ngón",
-              desc: "Xem ảnh",
+              icon: GESTURE_ICONS.one,
+              name: "Giơ 1 ngón trỏ",
+              desc: "Xem / đổi ảnh",
               cls: STATE.mode === "FOCUS" ? "active" : "",
             },
             {
