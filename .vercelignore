@@ -1,0 +1,7 @@
+node_modules/
+profiles/.passwords.json
+designs/
+server.js
+start.bat
+start.command
+.git/
